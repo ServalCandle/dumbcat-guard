@@ -147,12 +147,12 @@
   .pvbar span{min-width:0;overflow-wrap:anywhere}
   .pvbar .btn{flex:none;background:var(--primary);color:var(--on-primary);min-height:36px}
 
-  /* ---------- wide screens ---------- */
-  @media (min-width:840px){
+  /* ---------- wide screens / landscape: waterfall columns ---------- */
+  @media (min-width:600px) and (orientation:landscape), (min-width:840px){
     body{max-width:1180px;padding:28px 28px 96px}
-    .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-    .card{margin:0}
-    .card.wide{grid-column:1/-1}
+    .cards{display:block;column-count:2;column-gap:16px}
+    .card{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 16px}
+    .card.wide{column-span:all}
     .swgrid{grid-template-columns:repeat(7,1fr)}
     #list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .hol{margin-top:0}
@@ -295,7 +295,7 @@
       langTitle:'語言',
       weekdays:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],
       dateFmt:'{y} 年 {m} 月 {d} 日',
-      foot:'僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷'
+      foot:'僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷',
     licNote:'公有領域（Unlicense）· 無條件使用',
     },
     'en': {
@@ -314,7 +314,7 @@
       langTitle:'Language',
       weekdays:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
       dateFmt:'{y}-{m}-{d}',
-      foot:'Runs only on 127.0.0.1:8098 on this device; holidays follow the device local date'
+      foot:'Runs only on 127.0.0.1:8098 on this device; holidays follow the device local date',
     licNote:'Public domain (Unlicense) — no conditions',
     },
     'fr-CA': {
@@ -333,7 +333,7 @@
       langTitle:'Langue',
       weekdays:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],
       dateFmt:'{y}-{m}-{d}',
-      foot:'Fonctionne uniquement sur 127.0.0.1:8098 sur cet appareil ; les fêtes suivent la date locale de l\'appareil'
+      foot:'Fonctionne uniquement sur 127.0.0.1:8098 sur cet appareil ; les fêtes suivent la date locale de l\'appareil',
     licNote:'Domaine public (Unlicense) — aucune condition',
     }
   };
