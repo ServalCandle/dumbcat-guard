@@ -26,7 +26,10 @@ Langues de l'interface : **繁體中文（台灣用語） / English / Français 
 - Nécessite Magisk (Android 8 ou plus récent); certaines fonctions (coupure réseau du mode îlot, comportement des ROM des fabricants) varient selon l'appareil et la ROM.
 - Le masquage de la carte SIM pour X nécessite Vector (`zygisk_vector`) ou LSPosed et n'agit que sur `com.twitter.android`.
 - Le changement d'icône d'écran d'accueil n'est possible que dans l'application enveloppe; ouvrir 8098 directement dans un navigateur affiche toujours les effets des fêtes, mais les icônes ne peuvent pas y être changées.
-- Ce projet est entièrement généré par IA.
+
+## Avis
+
+Après avoir complètement raté mon examen de conduite en 2023, mon plus haut niveau de scolarité, c'est « avoir décroché de l'école de conduite ». Les ordinateurs, je n'y connais rien pantoute — tout ce qui est ici a été fait par une IA, alors soyez indulgents s'il y a des erreurs.
 
 ## Licence
 

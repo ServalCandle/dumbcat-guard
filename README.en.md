@@ -26,7 +26,10 @@ Interface languages: **繁體中文（台灣用語） / English / Français (Qu�
 - Requires Magisk (Android 8+); some features (Cast Away network cut, vendor ROM behavior) vary by device and ROM.
 - X SIM hiding requires Vector (`zygisk_vector`) or LSPosed and only affects `com.twitter.android`.
 - Home-screen icon switching works only inside the shell app; opening 8098 directly in a browser still shows holiday effects, but icons cannot be changed there.
-- This project is entirely AI-generated.
+
+## Disclaimer
+
+After I totally blew my driving test in 2023, the highest education I've got left is "dropped out of driving school." I don't know the first thing about computers — everything here was made by AI, so please cut me some slack if something's wrong.
 
 ## License
 
