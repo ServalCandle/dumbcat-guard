@@ -162,6 +162,7 @@
   .steps b{color:var(--on-surface);font-weight:700}
 
   .foot{font-size:11.5px;line-height:1.6;color:var(--on-surface-variant);text-align:center;margin-top:20px;overflow-wrap:anywhere;opacity:.85}
+  .foot.lic{font-size:10.5px;margin-top:4px;opacity:.6}
 
   /* ---------- bottom sheet ---------- */
   .sheetMask{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s var(--ease),visibility .22s}
@@ -432,6 +433,7 @@
 </div>
 
 <div class="foot" data-i18n="foot">lock_guard 面板 · 127.0.0.1:8098 · 每 5 秒更新</div>
+<div class="foot lic" data-i18n="licNote">公有領域（Unlicense）· 無條件使用</div>
 <div class="sheetMask" id="settingsMask" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheetHead">
@@ -508,6 +510,7 @@ var DICT = {
     rec4:'<b>重新啟動不會解除</b>：狀態儲存在 <b>/data/adb/lock_guard.usbcut</b>，重新啟動後仍會繼續生效。',
     rec5:'真的不行時：進入<b>安全模式</b>，或刪除該檔案後重新啟動，就能恢復 USB。',
     foot:'lock_guard 面板 · 127.0.0.1:8098 · 每 5 秒更新',
+    licNote:'公有領域（Unlicense）· 無條件使用',
     toastCut:'已切斷 USB 資料', toastRestored:'已恢復 USB 資料', toastNever:'已設為不自動恢復', toastAuto:'自動恢復時間已更新為 {n} 分鐘',
     confirmCutNever:'不自動恢復！之後若連不上手機，只能在手機本頁解除。\n\n確定要切斷 USB 資料嗎？',
     confirmCutTimed:'將於 {n} 分鐘後自動恢復。\n\n確定要徹底切斷 USB 資料嗎？',
@@ -587,6 +590,7 @@ var DICT = {
     rec4:'<b>Rebooting won\'t undo it</b>: the state is in <b>/data/adb/lock_guard.usbcut</b> and re-applies after boot.',
     rec5:'Last resort: boot into <b>safe mode</b>, or delete that file and reboot.',
     foot:'lock_guard panel · 127.0.0.1:8098 · refreshes every 5 s',
+    licNote:'Public domain (Unlicense) — no conditions',
     toastCut:'USB data cut', toastRestored:'USB data restored', toastNever:'Set to never auto-restore', toastAuto:'Auto-restore updated to {n} minutes',
     confirmCutNever:'No auto-restore! If you lose access, you can only undo it from the phone\'s local page.\n\nCut USB data?',
     confirmCutTimed:'Auto-restores in {n} minutes.\n\nCut all USB data?',
@@ -666,6 +670,7 @@ var DICT = {
     rec4:'<b>Un redémarrage ne l\'annule pas</b> : l\'état est dans <b>/data/adb/lock_guard.usbcut</b> et réappliqué au démarrage.',
     rec5:'En dernier recours : démarrez en <b>mode sans échec</b> ou supprimez ce fichier puis redémarrez.',
     foot:'Panneau lock_guard · 127.0.0.1:8098 · rafraîchi toutes les 5 s',
+    licNote:'Domaine public (Unlicense) — aucune condition',
     toastCut:'Données USB coupées', toastRestored:'Données USB rétablies', toastNever:'Réglé sur « Jamais »', toastAuto:'Rétablissement automatique : {n} minutes',
     confirmCutNever:'Aucun rétablissement automatique ! Si vous perdez l\'accès, il ne reste que la page locale du téléphone.\n\nCouper les données USB ?',
     confirmCutTimed:'Rétabli dans {n} minutes.\n\nCouper toutes les données USB ?',

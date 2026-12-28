@@ -62,6 +62,7 @@ PY
 for f in module.prop customize.sh service.sh uninstall.sh setpass.sh; do
   cp "$HERE/$f" "$MOD/$f"
 done
+cp "$ROOT/LICENSE" "$MOD/LICENSE"
 : > "$MOD/lock_panel/httpd_local.conf"
 
 # --- optional bundled APKs ---

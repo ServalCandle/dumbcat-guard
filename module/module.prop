@@ -1,6 +1,6 @@
 id=dumbcat-guard
 name=Dumb Cat Security Module by ServalCandle
-version=v0.3.4
-versionCode=10
+version=v0.3.5
+versionCode=11
 author=Serva
 description=鎖屏守衛（鎖屏自動切 ADB/USB）、孤島模式 Cast Away（關射頻 + 入/出站斷網）、本機鎖屏面板 127.0.0.1:8098（Material 3 Expressive，繁體中文 / English / Français (Québec)，含 X SIM 隱藏開關、節日主題與圖示自訂頁，App 內介面跟隨系統動態配色）、殼 App；偵測到 Vector 時附帶啟用 X SIM 隱藏。全部只在本機回環。

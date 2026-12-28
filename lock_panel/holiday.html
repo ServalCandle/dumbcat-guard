@@ -139,6 +139,7 @@
   .holActs{display:flex;justify-content:flex-end;margin-top:10px}
 
   .foot{font-size:11.5px;line-height:1.6;color:var(--on-surface-variant);text-align:center;margin-top:20px;overflow-wrap:anywhere;opacity:.85}
+  .foot.lic{font-size:10.5px;margin-top:4px;opacity:.6}
 
   /* ---------- preview bar ---------- */
   .pvbar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--inverse-surface);color:var(--inverse-on-surface);border-radius:999px;padding:7px 8px 7px 18px;font-size:13px;font-weight:600;z-index:950;box-shadow:0 8px 26px rgba(0,0,0,.3);max-width:calc(100% - 28px)}
@@ -265,6 +266,7 @@
 </div>
 
 <div class="foot" data-i18n="foot">僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷</div>
+<div class="foot lic" data-i18n="licNote">公有領域（Unlicense）· 無條件使用</div>
 
 <div class="pvbar" id="pvbar" hidden>
   <span id="pvtext"></span>
@@ -294,6 +296,7 @@
       weekdays:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],
       dateFmt:'{y} 年 {m} 月 {d} 日',
       foot:'僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷'
+    licNote:'公有領域（Unlicense）· 無條件使用',
     },
     'en': {
       title:'Holiday themes & icon', aiNote:'Entirely AI-generated', back:'Back',
@@ -312,6 +315,7 @@
       weekdays:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
       dateFmt:'{y}-{m}-{d}',
       foot:'Runs only on 127.0.0.1:8098 on this device; holidays follow the device local date'
+    licNote:'Public domain (Unlicense) — no conditions',
     },
     'fr-CA': {
       title:'Thèmes des fêtes et icône', aiNote:'Entièrement généré par IA', back:'Retour',
@@ -330,6 +334,7 @@
       weekdays:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],
       dateFmt:'{y}-{m}-{d}',
       foot:'Fonctionne uniquement sur 127.0.0.1:8098 sur cet appareil ; les fêtes suivent la date locale de l\'appareil'
+    licNote:'Domaine public (Unlicense) — aucune condition',
     }
   };
 
