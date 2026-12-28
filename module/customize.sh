@@ -18,10 +18,13 @@ if ! cmd phone get-allowed-network-types-for-users >/dev/null 2>&1; then
   ui_print "! cmd phone get-allowed-network-types-for-users failed - Cast Away may not cut mobile data here"
 fi
 
-# ---- panel login (browser only; the bundled app authenticates with appkey) ----
-_ak=""
-[ -f "$MODPATH/appkey" ] && _ak=$($BB tr -d ' \r\n' < "$MODPATH/appkey")
-[ -n "$_ak" ] || abort "! module zip is missing appkey (build with module/build.sh)"
+# ---- panel login (browser only; the bundled app authenticates with a per-device appkey) ----
+# random 32-hex key per install (no shared key ships in the zip); service.sh copies it into the
+# shell app's private files dir at boot so the app logs in without a login screen.
+_ak=$($BB od -An -N16 -tx1 /dev/urandom 2>/dev/null | $BB tr -d ' \n')
+[ ${#_ak} -eq 32 ] || _ak=$($BB hexdump -n 16 -e '16/1 "%02x"' /dev/urandom 2>/dev/null | $BB tr -d ' \n')
+[ ${#_ak} -eq 32 ] || abort "! could not generate appkey"
+case "$_ak" in *[!0-9a-f]*) abort "! generated appkey is not hex" ;; esac
 _usr="${DC_PANEL_USER:-admin}"
 if [ -n "$DC_PANEL_PASS" ]; then
   _pw="$DC_PANEL_PASS"

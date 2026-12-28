@@ -37,6 +37,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -59,8 +61,11 @@ public class MainActivity extends Activity {
     // panel login gate (see /data/adb/panel_auth.conf on the device): the app's WebView is
     // trusted via this key as cookie dc_auth, so the panel never asks for a login inside the app;
     // a browser on the phone (or anywhere) has no cookie and gets the login screen instead.
-    // Injected at build time by app/build.sh (DC_APPKEY / panel_auth.conf); never commit a real key.
+    // Per-device key: the module generates it at install and writes it into this app's private
+    // files dir (files/appkey); the app reads it at launch. APP_KEY is only an optional build-time
+    // fallback (empty in public builds); never commit a real key.
     private static final String APP_KEY = "__DC_APPKEY__";
+    private String appKey = "";
     private static final String ERR_HTML =
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
         + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -205,12 +210,16 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new IconBridge(), "DumbCat");
 
+        appKey = loadAppKey();
+        android.util.Log.d("DumbCat", "panel key loaded: " + (appKey.isEmpty() ? "none" : "len=" + appKey.length()));
         // log the WebView in to both local panels (8099 main, 8098 lock) without a login screen
         try {
             CookieManager cm = CookieManager.getInstance();
             cm.setAcceptCookie(true);
-            cm.setCookie(HOME, "dc_auth=" + APP_KEY + "; Path=/; Max-Age=31536000");
-            cm.flush();
+            if (!appKey.isEmpty()) {
+                cm.setCookie(HOME, "dc_auth=" + appKey + "; Path=/; Max-Age=31536000");
+                cm.flush();
+            }
         } catch (Throwable ignored) { }
 
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
@@ -218,6 +227,31 @@ public class MainActivity extends Activity {
             if (startUrl != null && (startUrl.startsWith(HOME) || startUrl.startsWith(HOME_LOCK))) web.loadUrl(startUrl);
             else loadHome();
         }
+    }
+
+    /** Per-device panel key: read files/appkey (written by the module at install); fall back to the
+     *  build-time key if present. Returns "" when the module has not provisioned the app yet. */
+    private String loadAppKey() {
+        try {
+            File f = new File(getFilesDir(), "appkey");
+            if (f.isFile() && f.length() > 0 && f.length() <= 128) {
+                byte[] buf = new byte[(int) f.length()];
+                int n = 0;
+                FileInputStream in = new FileInputStream(f);
+                try {
+                    while (n < buf.length) {
+                        int r = in.read(buf, n, buf.length - n);
+                        if (r < 0) break;
+                        n += r;
+                    }
+                } finally {
+                    in.close();
+                }
+                String k = new String(buf, 0, n, "UTF-8").trim();
+                if (k.matches("[0-9a-fA-F]{16,64}")) return k;
+            }
+        } catch (Throwable ignored) { }
+        return APP_KEY;
     }
 
     /** Keep window background and system bar colors/icons in sync with the current look.
@@ -587,7 +621,7 @@ public class MainActivity extends Activity {
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            c.setRequestProperty("Cookie", "dc_auth=" + APP_KEY);
+            c.setRequestProperty("Cookie", "dc_auth=" + appKey);
             byte[] out = body.getBytes("UTF-8");
             c.setFixedLengthStreamingMode(out.length);
             OutputStream os = c.getOutputStream();

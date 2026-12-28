@@ -6,8 +6,9 @@
 #             user=<name>
 #             salt=<hex>
 #             passhash=sha256("<salt>:<password>")
-#             appkey=<hex>        embedded in the Android app (com.serva.dumbcat): the app's
-#                                 WebView gets this as cookie dc_auth, so no login inside the app
+#             appkey=<hex>        per-device random key written at install; the module copies it
+#                                 into the app's private files dir (files/appkey), and the app's
+#                                 WebView gets it as cookie dc_auth, so no login inside the app
 #   cookie  dc_auth=<session-token>   (or the appkey itself)
 #   session /data/adb/panel_sessions/<token>   first line = expiry epoch (0 = never)
 #

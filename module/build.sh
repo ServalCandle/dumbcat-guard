@@ -5,10 +5,8 @@
 #   ./build.sh [out.zip]
 #
 # Inputs (all optional except the repo sources):
-#   DC_APP_APK    shell app APK to bundle   (default: PC backup DumbCatData_v2.4.apk)
+#   DC_APP_APK    shell app APK to bundle   (default: PC backup DumbCatData_v2.5.apk)
 #   DC_XSIM_APK   XSimSpoof APK to bundle   (default: xsim/build/XSimSpoof.apk, run xsim/build.sh first)
-#   DC_APPKEY     appkey baked into the app (default: read from DC_AUTH_CONF)
-#   DC_AUTH_CONF  panel_auth.conf to read appkey from (default: PC backup copy; never stored in git)
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ROOTW="$(cd "$ROOT" && pwd -W 2>/dev/null || echo "$ROOT")"
@@ -20,18 +18,11 @@ MOD="$WORK/$ID"
 DIST="$HERE/dist"
 OUT="${1:-$DIST/$ID-$VER.zip}"
 
-APP_APK="${DC_APP_APK:-$HOME/Downloads/dumbcat-build/dumbcat-app/DumbCatData_v2.4.apk}"
+APP_APK="${DC_APP_APK:-$HOME/Downloads/dumbcat-build/dumbcat-app/DumbCatData_v2.5.apk}"
 XSIM_APK="${DC_XSIM_APK:-$ROOT/xsim/build/XSimSpoof.apk}"
-CONF="${DC_AUTH_CONF:-$HOME/Downloads/dumbcat-build/tmp_authy/panel_auth.conf}"
-
-if [ -n "${DC_APPKEY:-}" ]; then AK="$DC_APPKEY"; else
-  AK="$(sed -n 's/^appkey=//p' "$CONF" 2>/dev/null | head -n 1 | tr -d ' \r\n')"
-fi
-[ -n "$AK" ] || { echo "ERROR: appkey not found (set DC_APPKEY or DC_AUTH_CONF)" >&2; exit 1; }
-
 rm -rf "$WORK"
 mkdir -p "$MOD/lock_panel/cgi-bin" "$MOD/app" "$MOD/xsim" "$DIST"
-printf '%s\n' "$AK" > "$MOD/appkey"
+# no appkey in the zip: customize.sh generates a random panel key per device at install time
 
 # --- copy + rewrite: legacy flat /data/adb/<file> -> /data/adb/modules/dumbcat-guard/<file> ---
 # (keeps /data/adb/magisk and /data/adb/modules untouched; refuses to leave stray flat paths)

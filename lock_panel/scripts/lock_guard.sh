@@ -37,7 +37,7 @@ LOG=$DIR/lock_guard.log
 BIO=$DIR/lock_guard.bio            # touched by lock_guard_bio.sh on biometric success (device entry)
 BIO_PID=$DIR/lock_guard.bio.pid
 BIO_WATCH=$DIR/lock_guard_bio.sh
-FIFO=$DIR/lock_guard.fifo           # event channel: watcher writes "k" (event) / "t" (15s heartbeat)
+FIFO=$DIR/lock_guard.fifo           # event channel: watcher writes "k" (event) / "t" (10s heartbeat)
 
 log() {
   echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
@@ -232,7 +232,7 @@ run_loop() {
   rm -f "$APPLIED"
   # (re)start event watcher: one long-lived logcat over main+events; the guard blocks on a FIFO
   # (no polling loop, no periodic dumpsys): watcher sends "k" on keyguard/screen/biometric events
-  # and "t" every 15s as heartbeat + reconcile tick.
+  # and "t" every 10s as heartbeat + reconcile tick.
   if [ -f "$BIO_PID" ]; then
     _op=$(cat "$BIO_PID" 2>/dev/null)
     [ -n "$_op" ] && kill "$_op" 2>/dev/null
@@ -246,7 +246,7 @@ run_loop() {
   exec 3<> "$FIFO"
   if [ -f "$BIO_WATCH" ]; then sh "$BIO_WATCH" >/dev/null 2>&1 < /dev/null & fi
   log "guard started"
-  tick=0; last_pol=0; locked=0; wpid=""
+  tick=0; last_pol=0; locked=0; wpid=""; _to=0
   while :; do
     # block until "k" (event) or "t" (heartbeat); 35s timeout (3x the 10s heartbeat) means the heartbeat is gone
     ev=""; IFS= read -r -t 35 ev <&3; rc=$?
@@ -258,13 +258,17 @@ run_loop() {
     # an EINTR (rc=2) while the watcher is still alive is NOT a failure and must not restart it.
     wpid=""; { IFS= read -r wpid < "$BIO_PID"; } 2>/dev/null
     if [ -z "$wpid" ] || ! kill -0 "$wpid" 2>/dev/null; then _dead=1; else _dead=0; fi
-    if [ "$_dead" = "1" ] || [ "$rc" -gt 128 ]; then
+    # a timeout while the watcher is alive is usually device suspend freezing the busybox-sleep heartbeat
+    # (CLOCK_MONOTONIC) while this alarm-based read fires on resume: restart only after 3 in a row.
+    if [ "$rc" -eq 0 ]; then _to=0; elif [ "$rc" -gt 128 ]; then _to=$((_to + 1)); fi
+    if [ "$_dead" = "1" ] || [ "$_to" -ge 3 ]; then
       $BB pkill -f "lock_guard_bio.sh" 2>/dev/null
       $BB pkill -f "BiometricStatusRepositoryImpl" 2>/dev/null
       rm -f "$BIO_PID"
       if [ -f "$BIO_WATCH" ]; then sh "$BIO_WATCH" >/dev/null 2>&1 < /dev/null & fi
       last_pol=0
       if [ "$_dead" = "1" ]; then log "watcher restarted (dead rc=$rc)"; else log "watcher restarted (heartbeat timeout rc=$rc)"; fi
+      _to=0
       ev="k"
     fi
     need=0

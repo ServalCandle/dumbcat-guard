@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild DumbCatData.apk with the Android build-tools + JDK (no Android Studio).
 # No secrets live in this repo:
-#   DC_APPKEY     panel appkey baked into the APK (default: read from DC_AUTH_CONF)
+#   DC_APPKEY     optional build-time fallback key (default: read from DC_AUTH_CONF; empty = none)
 #   DC_AUTH_CONF  panel_auth.conf to read appkey from (default: $HOME/Downloads/dumbcat-build/tmp_authy/panel_auth.conf)
 #   DC_KS         signing keystore (default: ./dumbcat.ks; NOT committed)
 #   DC_KS_PASS    keystore + key password (required)
@@ -19,10 +19,11 @@ VER_NAME="${2:-2.2}"
 KS="${DC_KS:-$HERE/dumbcat.ks}"
 CONF="${DC_AUTH_CONF:-$ROOT/tmp_authy/panel_auth.conf}"
 
-if [ -n "${DC_APPKEY:-}" ]; then AK="$DC_APPKEY"; else
+if [ "${DC_APPKEY+x}" = "x" ]; then AK="$DC_APPKEY"; else
   AK="$(sed -n 's/^appkey=//p' "$CONF" 2>/dev/null | head -n 1 | tr -d ' \r\n')"
 fi
-[ -n "$AK" ] || { echo "ERROR: appkey not found (set DC_APPKEY or DC_AUTH_CONF)" >&2; exit 1; }
+# AK may be empty: public builds ship no key; the app reads the per-device key written by
+# the module into its private files dir at install time.
 : "${DC_KS_PASS:?set DC_KS_PASS (keystore password)}"
 [ -f "$KS" ] || {
   echo "ERROR: keystore not found: $KS" >&2

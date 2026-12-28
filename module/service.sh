@@ -20,13 +20,34 @@ fi
 $BB sleep 3
 
 # bundled shell app: install / upgrade when missing or when the module version changed
-# (the app authenticates with the appkey baked in, so it never asks for the panel login)
+# (the app authenticates with the per-device appkey; see the sync block below)
 if [ -f "$MODDIR/app/DumbCatData.apk" ]; then
   _ver=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null | head -n 1)
   if ! pm list packages 2>/dev/null | grep -q '^package:com.serva.dumbcat$' || \
      [ "$(cat "$MODDIR/app/.installed" 2>/dev/null)" != "$_ver" ]; then
     if pm install -r "$MODDIR/app/DumbCatData.apk" >/dev/null 2>&1; then
       printf '%s\n' "$_ver" > "$MODDIR/app/.installed"
+    fi
+  fi
+fi
+
+# per-device panel key: copy appkey from panel_auth.conf into the app's private files dir
+# (root writes it, chown to the app uid, chcon to the app data context; the app reads it at launch)
+if [ -f "$MODDIR/panel_auth.conf" ] && [ -d /data/data/com.serva.dumbcat ]; then
+  _ak=$(sed -n 's/^appkey=//p' "$MODDIR/panel_auth.conf" 2>/dev/null | head -n 1 | tr -d ' \r\n')
+  if [ -n "$_ak" ]; then
+    _dd=/data/data/com.serva.dumbcat
+    _f="$_dd/files/appkey"
+    if [ ! -f "$_f" ] || [ "$(cat "$_f" 2>/dev/null)" != "$_ak" ]; then
+      mkdir -p "$_dd/files" 2>/dev/null
+      _uid=$($BB stat -c %u "$_dd" 2>/dev/null)
+      _gid=$($BB stat -c %g "$_dd" 2>/dev/null)
+      _ctx=$($BB ls -Zd "$_dd" 2>/dev/null | $BB awk '{print $1}')
+      printf '%s\n' "$_ak" > "$_f" 2>/dev/null
+      [ -n "$_uid" ] && [ -n "$_gid" ] && $BB chown "$_uid:$_gid" "$_f" "$_dd/files" 2>/dev/null
+      $BB chmod 600 "$_f" 2>/dev/null
+      $BB chmod 700 "$_dd/files" 2>/dev/null
+      case "$_ctx" in u:object_r:*) $BB chcon "$_ctx" "$_f" "$_dd/files" 2>/dev/null ;; esac
     fi
   fi
 fi
