@@ -23,7 +23,7 @@ $BB sleep 3
 # (the app authenticates with the per-device appkey; see the sync block below)
 if [ -f "$MODDIR/app/DumbCatData.apk" ]; then
   _ver=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null | head -n 1)
-  if ! pm list packages 2>/dev/null | grep -q '^package:com.serva.dumbcat$' || \
+  if ! pm list packages 2>/dev/null | grep -q '^package:com.servalcandle.dumbcat$' || \
      [ "$(cat "$MODDIR/app/.installed" 2>/dev/null)" != "$_ver" ]; then
     if pm install -r "$MODDIR/app/DumbCatData.apk" >/dev/null 2>&1; then
       printf '%s\n' "$_ver" > "$MODDIR/app/.installed"
@@ -33,10 +33,10 @@ fi
 
 # per-device panel key: copy appkey from panel_auth.conf into the app's private files dir
 # (root writes it, chown to the app uid, chcon to the app data context; the app reads it at launch)
-if [ -f "$MODDIR/panel_auth.conf" ] && [ -d /data/data/com.serva.dumbcat ]; then
+if [ -f "$MODDIR/panel_auth.conf" ] && [ -d /data/data/com.servalcandle.dumbcat ]; then
   _ak=$(sed -n 's/^appkey=//p' "$MODDIR/panel_auth.conf" 2>/dev/null | head -n 1 | tr -d ' \r\n')
   if [ -n "$_ak" ]; then
-    _dd=/data/data/com.serva.dumbcat
+    _dd=/data/data/com.servalcandle.dumbcat
     _f="$_dd/files/appkey"
     if [ ! -f "$_f" ] || [ "$(cat "$_f" 2>/dev/null)" != "$_ak" ]; then
       mkdir -p "$_dd/files" 2>/dev/null
@@ -55,10 +55,10 @@ fi
 # optional X SIM spoof (Xposed API 82 module; needs Vector + X)
 if [ -f "$MODDIR/xsim/XSimSpoof.apk" ] && [ -f "$VEC" ] && \
    pm list packages 2>/dev/null | grep -q '^package:com.twitter.android$'; then
-  pm list packages 2>/dev/null | grep -q '^package:com.serva.xsim$' || \
+  pm list packages 2>/dev/null | grep -q '^package:com.servalcandle.xsim$' || \
     pm install -r "$MODDIR/xsim/XSimSpoof.apk" >/dev/null 2>&1
-  sh "$VEC" modules enable com.serva.xsim >/dev/null 2>&1
-  sh "$VEC" scope set com.serva.xsim com.twitter.android/0 >/dev/null 2>&1
+  sh "$VEC" modules enable com.servalcandle.xsim >/dev/null 2>&1
+  sh "$VEC" scope set com.servalcandle.xsim com.twitter.android/0 >/dev/null 2>&1
 fi
 
 # daemons (guards_watch_service also re-checks lock_guard / island_guard every 30 s)

@@ -1,4 +1,4 @@
-package com.serva.xsim;
+package com.servalcandle.xsim;
 
 import android.telephony.TelephonyManager;
 

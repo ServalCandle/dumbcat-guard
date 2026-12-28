@@ -1,4 +1,4 @@
-package com.serva.dumbcat;
+package com.servalcandle.dumbcat;
 
 import android.app.Activity;
 import android.app.AlertDialog;

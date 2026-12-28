@@ -5,7 +5,7 @@
 #   ./build.sh [out.zip]
 #
 # Inputs (all optional except the repo sources):
-#   DC_APP_APK    shell app APK to bundle   (default: PC backup DumbCatData_v2.5.apk)
+#   DC_APP_APK    shell app APK to bundle   (default: PC backup DumbCatData_v2.6.apk)
 #   DC_XSIM_APK   XSimSpoof APK to bundle   (default: xsim/build/XSimSpoof.apk, run xsim/build.sh first)
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,7 +18,7 @@ MOD="$WORK/$ID"
 DIST="$HERE/dist"
 OUT="${1:-$DIST/$ID-$VER.zip}"
 
-APP_APK="${DC_APP_APK:-$HOME/Downloads/dumbcat-build/dumbcat-app/DumbCatData_v2.5.apk}"
+APP_APK="${DC_APP_APK:-$HOME/Downloads/dumbcat-build/dumbcat-app/DumbCatData_v2.6.apk}"
 XSIM_APK="${DC_XSIM_APK:-$ROOT/xsim/build/XSimSpoof.apk}"
 rm -rf "$WORK"
 mkdir -p "$MOD/lock_panel/cgi-bin" "$MOD/app" "$MOD/xsim" "$DIST"

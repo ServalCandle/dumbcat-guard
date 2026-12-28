@@ -11,7 +11,7 @@ ADBTMP=/data/misc/adb/adb_temp_keys.xml
 QS="$QUERY_STRING"
 # optional X SIM spoof (XSimSpoof legacy Xposed module, needs Vector running)
 VECTOR_CLI=/data/adb/modules/zygisk_vector/cli
-XSIM_PKG=com.serva.xsim
+XSIM_PKG=com.servalcandle.xsim
 XSIM_CACHE=/data/adb/lock_guard.xsim.state
 XSIM_CACHE_TS=/data/adb/lock_guard.xsim.state.ts
 BB=/data/adb/magisk/busybox

@@ -31,9 +31,9 @@ mkdir -p build/classes
 javac -encoding UTF-8 -source 8 -target 8 \
     -bootclasspath "$AJAR;$BT/core-lambda-stubs.jar" \
     -cp "$XAPI" \
-    -d build/classes src/com/serva/xsim/*.java
+    -d build/classes src/com/servalcandle/xsim/*.java
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --lib "$AJAR" --min-api 29 \
-    --output build build/classes/com/serva/xsim/*.class
+    --output build build/classes/com/servalcandle/xsim/*.class
 python - <<'PY'
 import zipfile
 with zipfile.ZipFile('build/base.apk', 'a', zipfile.ZIP_DEFLATED) as z:

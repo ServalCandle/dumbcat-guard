@@ -69,7 +69,7 @@ set_perm "$MODPATH/lock_guard.key" 0 0 0600
 
 ui_print "- Panel login (browser http://127.0.0.1:8098/): user=$_usr pass=$_pw"
 ui_print "- Change it later: sh /data/adb/modules/dumbcat-guard/setpass.sh <new-password> [user]"
-ui_print "- The bundled app (com.serva.dumbcat) needs no login."
+ui_print "- The bundled app (com.servalcandle.dumbcat) needs no login."
 [ -f "$MODPATH/app/DumbCatData.apk" ] || ui_print "! app/DumbCatData.apk not bundled - install the app manually"
 if [ -f "$MODPATH/xsim/XSimSpoof.apk" ]; then
   ui_print "- X SIM spoof bundled: enabled at boot only if Vector (zygisk_vector) and X are installed"

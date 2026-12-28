@@ -38,7 +38,7 @@ cd "$HERE"
 rm -rf build
 mkdir -p build/gen build/classes build/src
 cp -r src/src/. build/src/
-python - "$HERE/build/src/com/serva/dumbcat/MainActivity.java" "$AK" <<'PY'
+python - "$HERE/build/src/com/servalcandle/dumbcat/MainActivity.java" "$AK" <<'PY'
 import sys
 p, ak = sys.argv[1], sys.argv[2]
 s = open(p, encoding='utf-8').read()
@@ -52,9 +52,9 @@ PY
     --version-code "$VER_CODE" --version-name "$VER_NAME" --auto-add-overlay
 javac -encoding UTF-8 -source 8 -target 8 \
     -bootclasspath "$AJAR;$BT/core-lambda-stubs.jar" \
-    -d build/classes build/gen/com/serva/dumbcat/R.java build/src/com/serva/dumbcat/*.java
+    -d build/classes build/gen/com/servalcandle/dumbcat/R.java build/src/com/servalcandle/dumbcat/*.java
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --lib "$AJAR" --min-api 26 \
-    --output build build/classes/com/serva/dumbcat/*.class
+    --output build build/classes/com/servalcandle/dumbcat/*.class
 python - <<'PY'
 import zipfile
 with zipfile.ZipFile('build/base.apk','a',zipfile.ZIP_DEFLATED) as z:
