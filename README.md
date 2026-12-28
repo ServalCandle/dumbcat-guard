@@ -27,3 +27,7 @@
 - X SIM 隱藏需要 Vector（`zygisk_vector`）或 LSPosed，且僅作用於 `com.twitter.android`。
 - 桌面圖示切換只能在殼 App 內使用；用瀏覽器直接開 8098 時仍可看節日特效，但不能換圖示。
 - 本專案完全由 AI 生成。
+
+## 授權
+
+[MIT](LICENSE) — 可自由使用、修改、再發佈（保留版權聲明即可）。

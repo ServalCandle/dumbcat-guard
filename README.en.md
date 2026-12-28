@@ -27,3 +27,7 @@ Interface languages: **繁體中文（台灣用語） / English / Français (Qu�
 - X SIM hiding requires Vector (`zygisk_vector`) or LSPosed and only affects `com.twitter.android`.
 - Home-screen icon switching works only inside the shell app; opening 8098 directly in a browser still shows holiday effects, but icons cannot be changed there.
 - This project is entirely AI-generated.
+
+## License
+
+[MIT](LICENSE) — free to use, modify, and redistribute (keep the copyright notice).

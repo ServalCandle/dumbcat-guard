@@ -27,3 +27,7 @@ Langues de l'interface : **繁體中文（台灣用語） / English / Français 
 - Le masquage de la carte SIM pour X nécessite Vector (`zygisk_vector`) ou LSPosed et n'agit que sur `com.twitter.android`.
 - Le changement d'icône d'écran d'accueil n'est possible que dans l'application enveloppe; ouvrir 8098 directement dans un navigateur affiche toujours les effets des fêtes, mais les icônes ne peuvent pas y être changées.
 - Ce projet est entièrement généré par IA.
+
+## Licence
+
+[MIT](LICENSE) — utilisation, modification et redistribution libres (conservez l'avis de droit d'auteur).
