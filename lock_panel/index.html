@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FEF7FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dumb Cat Security Module">
+<link rel="manifest" href="/manifest.json">
+<title>Dumb Cat Security Module by ServalCandle</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --primary:#6750A4; --on-primary:#FFFFFF; --primary-container:#EADDFF; --on-primary-container:#21005D;
+    --secondary:#625B71; --on-secondary:#FFFFFF; --secondary-container:#E8DEF8; --on-secondary-container:#1D192B;
+    --tertiary:#7D5260; --on-tertiary:#FFFFFF; --tertiary-container:#FFD8E4; --on-tertiary-container:#31111D;
+    --error:#B3261E; --on-error:#FFFFFF; --error-container:#F9DEDC; --on-error-container:#410E0B;
+    --surface:#FEF7FF; --on-surface:#1D1B20; --on-surface-variant:#49454F;
+    --surface-container-lowest:#FFFFFF; --surface-container-low:#F7F2FA; --surface-container:#F3EDF7;
+    --surface-container-high:#ECE6F0; --surface-container-highest:#E6E0E9;
+    --outline:#79747E; --outline-variant:#CAC4D0;
+    --inverse-surface:#322F35; --inverse-on-surface:#F5EFF7;
+    --ok:#146C2E; --warn:#8A5100;
+    --muted:var(--on-surface-variant); --bad:var(--error);
+    --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --primary:#D0BCFF; --on-primary:#381E72; --primary-container:#4F378B; --on-primary-container:#EADDFF;
+      --secondary:#CCC2DC; --on-secondary:#332D41; --secondary-container:#4A4458; --on-secondary-container:#E8DEF8;
+      --tertiary:#EFB8C8; --on-tertiary:#492532; --tertiary-container:#633B48; --on-tertiary-container:#FFD8E4;
+      --error:#F2B8B5; --on-error:#601410; --error-container:#8C1D18; --on-error-container:#F9DEDC;
+      --surface:#141218; --on-surface:#E6E0E9; --on-surface-variant:#CAC4D0;
+      --surface-container-lowest:#0F0D13; --surface-container-low:#1D1B20; --surface-container:#211F26;
+      --surface-container-high:#2B2930; --surface-container-highest:#36343B;
+      --outline:#938F99; --outline-variant:#49454F;
+      --inverse-surface:#E6E0E9; --inverse-on-surface:#322F35;
+      --ok:#7ADB8F; --warn:#FFB95C;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;color:var(--on-surface);
+    font-family:"Google Sans Flex","Google Sans","Roboto Flex",Roboto,"Noto Sans TC","Noto Sans CJK TC","Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{min-height:100dvh;padding:18px 16px calc(44px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
+    background:linear-gradient(180deg,var(--surface-container-low) 0,var(--surface) 320px) no-repeat var(--surface)}
+  @media (display-mode: standalone){
+    body{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+  }
+  .ico{width:24px;height:24px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0;pointer-events:none}
+
+  /* ---------- top app bar ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brandIco{width:52px;height:52px;border-radius:18px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;flex:none}
+  .brandIco .ico{width:28px;height:28px}
+  .top h1{margin:0;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere}
+  .titleRow{display:flex;align-items:center;gap:2px;min-width:0}
+  .titleRow h1{min-width:0}
+  .sub{margin-top:4px;font-size:12.5px;font-weight:500;color:var(--on-surface-variant);overflow-wrap:anywhere}
+  .iconBtn{width:48px;height:48px;border-radius:999px;border:none;background:var(--surface-container-high);color:var(--on-surface-variant);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s var(--ease),background .2s}
+  .iconBtn:active{transform:scale(.92)}
+  .connRow{display:flex;align-items:center;gap:8px;margin:0 2px 14px}
+  .pill{display:inline-flex;align-items:center;gap:7px;min-height:32px;max-width:100%;padding:4px 12px;border-radius:999px;background:var(--surface-container-high);color:var(--on-surface-variant);font-size:12.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+  /* ---------- cards ---------- */
+  .cards{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--surface-container-low);border-radius:28px;padding:18px 18px 20px;box-shadow:var(--shadow);transition:border-radius .25s var(--ease)}
+  .cardHead{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;-webkit-user-select:none;margin-bottom:14px;min-height:40px}
+  .cardHead h2{flex:1;min-width:0;margin:0;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.1px;overflow-wrap:anywhere}
+  .cardIco{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .cardIco .ico{width:22px;height:22px}
+  .tone-primary{background:var(--primary-container);color:var(--on-primary-container)}
+  .tone-secondary{background:var(--secondary-container);color:var(--on-secondary-container)}
+  .tone-tertiary{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+  .tone-error{background:var(--error-container);color:var(--on-error-container)}
+  .chev{flex:none;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;color:var(--on-surface-variant);transition:transform .25s var(--ease),background .2s}
+  .chev .ico{width:20px;height:20px}
+  .cardHead:hover .chev{background:var(--surface-container-high)}
+  .card.collapsed .chev{transform:rotate(-90deg)}
+  .card.collapsed .cardHead{margin-bottom:0}
+  .card.collapsed .cardBody{display:none}
+  .card.collapsed .cardHead .switch,.card.collapsed .cardHead .btn{display:none}
+  .cardHead .btn,.cardHead .switch{flex:none}
+
+  /* ---------- status tiles ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--surface-container-high);border-radius:20px;padding:12px 14px;min-width:0}
+  .stat:nth-child(5){grid-column:1/-1}
+  .stat .k{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;line-height:1.3;color:var(--on-surface-variant)}
+  .stat .k .ico{width:15px;height:15px;opacity:.85}
+  .stat .v{font-size:14.5px;font-weight:700;line-height:1.35;margin-top:5px;overflow-wrap:anywhere}
+  .ok{color:var(--ok)} .bad{color:var(--error)} .warn{color:var(--warn)} .muted{color:var(--on-surface-variant)}
+
+  /* ---------- text ---------- */
+  .desc{font-size:13px;line-height:1.6;color:var(--on-surface-variant);margin:10px 0 0;overflow-wrap:anywhere}
+  .desc b{color:var(--on-surface);font-weight:700}
+  .secLbl{margin-top:16px;font-size:13.5px;font-weight:700;color:var(--on-surface)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--surface-container-highest);color:var(--primary);padding:2px 6px;border-radius:8px;overflow-wrap:anywhere;word-break:break-all}
+
+  /* ---------- switches ---------- */
+  .switch{position:relative;width:52px;height:32px;flex:none;cursor:pointer;display:inline-block}
+  .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+  .slider{position:absolute;inset:0;border-radius:999px;background:var(--surface-container-highest);border:2px solid var(--outline);transition:background .22s var(--ease),border-color .22s var(--ease);pointer-events:none}
+  .slider:before{content:"";position:absolute;left:6px;top:50%;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:all .25s var(--ease)}
+  .slider:after{content:"";position:absolute;left:28px;top:50%;width:16px;height:16px;transform:translateY(-50%) scale(0);background:var(--on-primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s var(--ease);pointer-events:none}
+  .switch input:checked + .slider{background:var(--primary);border-color:var(--primary)}
+  .switch input:checked + .slider:before{left:24px;width:24px;height:24px;background:var(--on-primary)}
+  .switch input:checked + .slider:after{transform:translateY(-50%) scale(1)}
+  .switch.error input:checked + .slider{background:var(--error);border-color:var(--error)}
+  .switch.error input:checked + .slider:before{background:var(--on-error)}
+  .switch.error input:checked + .slider:after{background:var(--on-error)}
+  .switch.island input:checked + .slider{background:var(--tertiary);border-color:var(--tertiary)}
+  .switch.island input:checked + .slider:before{background:var(--on-tertiary)}
+  .switch.island input:checked + .slider:after{background:var(--on-tertiary)}
+  .switch input:disabled + .slider{opacity:.38;cursor:not-allowed}
+
+  /* ---------- segmented buttons ---------- */
+  .seg{display:flex;gap:6px;width:100%;margin-top:8px}
+  .segBtn{flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px;border-radius:999px;border:1px solid var(--outline-variant);background:transparent;color:var(--on-surface);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .2s,border-color .2s,transform .12s var(--ease)}
+  .segBtn:active{transform:scale(.97)}
+  .segBtn.active{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+  .segBtn:disabled{opacity:.38;cursor:not-allowed}
+
+  /* ---------- buttons ---------- */
+  .btn{border:none;border-radius:999px;min-height:40px;max-width:100%;padding:8px 20px;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.1px;line-height:1.25;text-align:center;overflow-wrap:anywhere;cursor:pointer;background:var(--secondary-container);color:var(--on-secondary-container);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s var(--ease),opacity .2s,filter .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.danger{background:var(--error);color:var(--on-error)}
+  .btn.small{min-height:36px;padding:6px 14px;font-size:13px;font-weight:600}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+
+  /* ---------- banners ---------- */
+  .banner{border-radius:22px;padding:16px;margin-top:14px;font-size:13.5px;line-height:1.55;display:none}
+  .banner.on{display:block}
+  .banner.cut{background:var(--error-container);color:var(--on-error-container)}
+  .banner.okb{background:var(--primary-container);color:var(--on-primary-container)}
+  .banner b{font-weight:800}
+  .banner .btn{margin-top:12px}
+
+  /* ---------- lists ---------- */
+  .sess{background:var(--surface-container-high);border-radius:20px;padding:14px 16px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .sess > div:first-child{flex:1 1 180px;min-width:0}
+  .sess .name{font-size:14.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .sess .meta{font-size:12px;line-height:1.5;color:var(--on-surface-variant);margin-top:4px;overflow-wrap:anywhere}
+  .sess .actions{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .sess .btn.danger{background:var(--error-container);color:var(--on-error-container)}
+  .sess .pill{min-height:28px;font-size:12px;background:var(--surface-container-highest)}
+  .empty{font-size:13px;line-height:1.55;color:var(--on-surface-variant);padding:4px 0;overflow-wrap:anywhere}
+
+  /* ---------- steps ---------- */
+  .steps{list-style:none;margin:0;padding:0;counter-reset:step;display:flex;flex-direction:column;gap:12px}
+  .steps li{counter-increment:step;position:relative;padding-left:40px;font-size:13px;line-height:1.6;color:var(--on-surface-variant);overflow-wrap:anywhere}
+  .steps li:before{content:counter(step);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:800;display:grid;place-items:center}
+  .steps b{color:var(--on-surface);font-weight:700}
+
+  .foot{font-size:11.5px;line-height:1.6;color:var(--on-surface-variant);text-align:center;margin-top:20px;overflow-wrap:anywhere;opacity:.85}
+
+  /* ---------- bottom sheet ---------- */
+  .sheetMask{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s var(--ease),visibility .22s}
+  .sheetMask.open{opacity:1;visibility:visible}
+  .sheet{width:100%;max-width:640px;background:var(--surface-container-low);border-radius:28px 28px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .32s var(--ease);max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sheetMask.open .sheet{transform:translateY(0)}
+  .sheet:before{content:"";display:block;width:32px;height:4px;border-radius:999px;background:var(--outline-variant);margin:6px auto 14px}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .sheetHead h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px}
+  .sheetClose{width:40px;height:40px;border-radius:999px;border:none;background:var(--surface-container-high);color:var(--on-surface-variant);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s var(--ease)}
+  .sheetClose:active{transform:scale(.92)}
+  .sheetClose .ico{width:20px;height:20px}
+  .sheetItem{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:none;border-radius:20px;background:var(--surface-container-high);color:var(--on-surface);font-family:inherit;font-size:inherit;text-align:left;text-decoration:none;cursor:pointer;margin-bottom:14px}
+  .sheetIco{width:40px;height:40px;border-radius:14px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;flex:none}
+  .sheetIco .ico{width:22px;height:22px}
+  .sheetTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sheetTxt .t{font-size:15px;font-weight:700}
+  .sheetTxt .d{font-size:12.5px;line-height:1.4;color:var(--on-surface-variant)}
+  .sheetArrow{color:var(--on-surface-variant);display:grid;place-items:center;flex:none}
+  .sheetArrow .ico{width:22px;height:22px}
+  .sheetLang{margin-top:16px}
+  .sheetLangLbl{display:block;font-size:13px;font-weight:700;color:var(--on-surface-variant);margin-bottom:8px}
+  .langs{display:flex;gap:6px}
+  .lang{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border-radius:999px;border:1px solid var(--outline-variant);background:transparent;color:var(--on-surface);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,transform .12s var(--ease)}
+  .lang:active{transform:scale(.97)}
+  .lang.active{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--inverse-surface);color:var(--inverse-on-surface);padding:13px 20px;border-radius:16px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease);z-index:1200;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- auth ---------- */
+  .authMask{position:fixed;inset:0;z-index:9999;background:var(--surface);display:none;align-items:center;justify-content:center;padding:24px}
+  .authMask.on{display:flex}
+  .authBox{width:100%;max-width:360px;background:var(--surface-container-low);border-radius:28px;padding:28px 24px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+  .authIco{width:56px;height:56px;border-radius:20px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;margin-bottom:4px}
+  .authIco .ico{width:30px;height:30px}
+  .authBox h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.2px}
+  .authSub{margin:0;font-size:13px;line-height:1.55;color:var(--on-surface-variant)}
+  .authBox input{width:100%;background:var(--surface-container-highest);color:var(--on-surface);border:2px solid transparent;border-radius:14px;padding:13px 16px;font-size:15px;font-family:inherit;outline:none;transition:border-color .2s,background .2s}
+  .authBox input:focus{border-color:var(--primary);background:var(--surface-container-low)}
+  .authBox input::placeholder{color:var(--on-surface-variant);opacity:.9}
+  .authBox .btn{width:100%;min-height:48px;font-size:15px;margin-top:4px}
+  .authErr{font-size:12.5px;font-weight:600;color:var(--error);min-height:16px}
+
+  /* ---------- wide screens ---------- */
+  @media (min-width:840px){
+    body{max-width:1180px;padding:28px 28px 56px}
+    .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .card{margin:0}
+  }
+  /* ---------- narrow phones ---------- */
+  @media (max-width:480px){
+    .seg{display:grid;grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:360px){
+    body{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
+    .top{gap:8px;margin-bottom:12px}
+    .brand{gap:10px}
+    .brandIco{width:46px;height:46px;border-radius:16px}
+    .brandIco .ico{width:25px;height:25px}
+    .iconBtn{width:44px;height:44px}
+    .top h1{font-size:19px}
+    .sub{font-size:11.5px}
+    .cards{gap:12px}
+    .card{padding:16px 14px 18px}
+    .cardHead{gap:10px;margin-bottom:12px}
+    .cardHead h2{font-size:16px}
+    .cardIco{width:38px;height:38px;border-radius:13px}
+    .grid{gap:8px}
+    .stat{padding:10px 12px;border-radius:18px}
+    .sess{padding:12px 13px}
+    .banner{padding:14px}
+    .sheet{padding-left:16px;padding-right:16px}
+    .steps li{padding-left:36px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8Z"/><path d="M12 16v5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M5.5 12.2a10.5 10.5 0 0 1 13 0"/><path d="M8.6 15.8a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-island" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M2.5 8.5a15 15 0 0 1 5.2-3.6"/><path d="M13.4 5a15 15 0 0 1 8.1 3.5"/><path d="M5.5 12.2a10.5 10.5 0 0 1 4.8-2.8"/><path d="M14.3 10a10.5 10.5 0 0 1 4.2 2.2"/><path d="M8.6 15.8a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8L12 3Z"/><path d="M9 12l2.1 2.1L15.2 10"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><path d="M7 20V4M7 4L3.5 7.5M7 4l3.5 3.5M17 4v16M17 20l-3.5-3.5M17 20l3.5-3.5"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.6c-.8.4-1.3 1-1.3 1.9"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="16" r="3.5"/><path d="M10.5 13.5L20 4M15.5 8.5l3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-xsim" viewBox="0 0 24 24"><path d="M8 3.5h6l4 4v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4"/><rect x="9" y="11.5" width="6" height="5" rx="1"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.5-1.4-.5-2.2 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.8" cy="12.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.8" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="11.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<div class="authMask" id="authMask">
+  <div class="authBox">
+    <div class="authIco" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
+    <h2 data-i18n="authTitle">需要登入</h2>
+    <p class="authSub" data-i18n="authSub">在瀏覽器中開啟面板需要輸入使用者名稱與密碼；笨貓數據台 App 內不需要登入。</p>
+    <input id="authUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="使用者名稱">
+    <input id="authPass" type="password" autocomplete="current-password" placeholder="密碼">
+    <button class="btn primary" id="authBtn" type="button" data-i18n="authBtn">登入</button>
+    <div class="authErr" id="authErr"></div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <div class="brandIco" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
+    <div style="min-width:0">
+      <div class="titleRow"><h1 data-i18n="title">Dumb Cat Security Module by ServalCandle</h1></div>
+      <div class="sub" data-i18n="aiNote">完全由 AI 生成</div>
+    </div>
+  </div>
+  <button class="iconBtn" id="settingsBtn" type="button" data-i18n-title="settingsTip"><svg class="ico"><use href="#i-gear"/></svg></button>
+</header>
+<div class="connRow">
+  <span class="pill" id="connPill"><span class="dot" id="connDot" style="background:var(--muted)"></span><span id="connText" data-i18n="connWait">連線中…</span></span>
+</div>
+
+<div class="cards">
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-primary" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></div>
+    <h2 data-i18n="stTitle">目前狀態</h2>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <div class="grid">
+      <div class="stat"><div class="k"><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="stLock">螢幕鎖定</span></div><div class="v" id="stLock">—</div></div>
+      <div class="stat"><div class="k"><svg class="ico"><use href="#i-usb"/></svg><span data-i18n="stUsb">USB 連線</span></div><div class="v" id="stUsb">—</div></div>
+      <div class="stat"><div class="k"><svg class="ico"><use href="#i-data"/></svg><span data-i18n="stUsbData">USB 資料訊號</span></div><div class="v" id="stUsbData">—</div></div>
+      <div class="stat"><div class="k"><svg class="ico"><use href="#i-wifi"/></svg><span data-i18n="stAdb">ADB / 無線偵錯</span></div><div class="v" id="stAdb">—</div></div>
+      <div class="stat"><div class="k"><svg class="ico"><use href="#i-screen"/></svg><span data-i18n="stSess">螢幕關閉 ADB</span></div><div class="v" id="stSess">—</div></div>
+    </div>
+    <div class="desc" id="stApplied"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-error" aria-hidden="true"><svg class="ico"><use href="#i-usb"/></svg></div>
+    <h2 data-i18n="cutTitle">徹底切斷 USB 資料</h2>
+    <label class="switch error"><input type="checkbox" id="cutSwitch"><span class="slider"></span></label>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <p class="desc" data-i18n-html="cutDesc">開啟後手機只會充電，電腦看不到它（ADB、傳輸檔案全部中斷）。不影響 Wi‑Fi、行動網路與充電。</p>
+    <div class="secLbl" id="autoLbl" data-i18n="autoLabel">自動恢復</div>
+    <select id="autoSel" class="srOnly" tabindex="-1" aria-hidden="true">
+      <option value="15" data-i18n="auto15">15 分鐘</option>
+      <option value="30" selected data-i18n="auto30">30 分鐘（推薦）</option>
+      <option value="60" data-i18n="auto60">60 分鐘</option>
+      <option value="0" data-i18n="auto0">不自動恢復</option>
+    </select>
+    <div class="seg" id="autoSeg" role="group" aria-labelledby="autoLbl">
+      <button class="segBtn" type="button" data-auto="15" data-i18n="auto15">15 分鐘</button>
+      <button class="segBtn" type="button" data-auto="30" data-i18n="auto30">30 分鐘（推薦）</button>
+      <button class="segBtn" type="button" data-auto="60" data-i18n="auto60">60 分鐘</button>
+      <button class="segBtn" type="button" data-auto="0" data-i18n="auto0">不自動恢復</button>
+    </div>
+    <div class="desc" data-i18n="autoHint">時間到會自動解除，就算忘記關也不會一直鎖著。</div>
+    <div class="desc" id="cutLockNote" data-i18n="cutLockedByIsland" style="display:none">孤島模式開啟中：這個開關已鎖定，USB 會保持切斷且不會自動恢復；請先關閉孤島模式。</div>
+    <div class="banner cut" id="cutBanner">
+      <b data-i18n="cutBannerTitle">USB 資料已切斷</b><span data-i18n="cutBannerSub">（電腦無法存取手機）</span><br>
+      <span id="cutRemain"></span><br>
+      <button class="btn danger" id="restoreBtn" type="button" data-i18n="restoreBtn">立即恢復 USB 資料</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-secondary" aria-hidden="true"><svg class="ico"><use href="#i-wifi"/></svg></div>
+    <h2 data-i18n="wadbTitle">無線 ADB</h2>
+    <label class="switch wadb"><input type="checkbox" id="wadbSwitch"><span class="slider"></span></label>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <p class="desc" data-i18n-html="wadbDesc">一鍵開關無線偵錯，電腦與手機連上同一個 Wi‑Fi 就能使用無線 ADB。螢幕鎖定且未授予這台電腦螢幕關閉權限時無法開啟。</p>
+    <div class="desc" id="wadbLockNote" data-i18n="wadbLockedByIsland" style="display:none">孤島模式開啟中：無線 ADB 已關閉並鎖定，關閉孤島模式後才能再開啟。</div>
+    <div class="banner okb" id="wadbBanner">
+      <b data-i18n="wadbBannerTitle">無線 ADB 已開啟</b><br>
+      <span id="wadbPort"></span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-tertiary" aria-hidden="true"><svg class="ico"><use href="#i-island"/></svg></div>
+    <h2 data-i18n="islTitle">孤島模式</h2>
+    <label class="switch island"><input type="checkbox" id="islSwitch"><span class="slider"></span></label>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <p class="desc" data-i18n-html="islDesc">一鍵斷網：行動網路變成「無服務」（不使用飛航模式），Wi‑Fi、熱點、藍牙全部關閉，無線 ADB 關閉，USB 僅充電。手動開啟 Wi‑Fi 或藍牙會立刻被關回去；關閉孤島模式後才會全部恢復。</p>
+    <p class="desc" data-i18n="islJoke" style="opacity:.85;font-style:italic">「威爾森！威爾森！對不起！」</p>
+    <div class="banner cut" id="islBanner">
+      <b data-i18n="islBannerTitle">孤島模式已開啟</b><br>
+      <span data-i18n="islBannerSub">已中斷：行動網路（無服務）· Wi‑Fi · 熱點 · 藍牙 · 背景掃描 · 無線 ADB · USB 資料</span><br>
+      <button class="btn danger" id="islBtn" type="button" data-i18n="islBtn">立即關閉孤島模式</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="xsimCard">
+  <div class="cardHead">
+    <div class="cardIco tone-tertiary" aria-hidden="true"><svg class="ico"><use href="#i-xsim"/></svg></div>
+    <h2 data-i18n="xsimTitle">隱藏 X 的 SIM 資訊</h2>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <span class="pill" id="xsimPill"><span class="dot" id="xsimDot" style="background:var(--muted)"></span><span id="xsimStateText">—</span></span>
+    <p class="desc" data-i18n="xsimDesc">只讓 X 以為 SIM 是新加坡 Singtel（52501）；切換後會自動重新啟動 X。需要 Vector 與 X 都在執行。</p>
+    <button class="btn primary" id="xsimToggle" type="button" data-i18n="xsimEnable" style="margin-top:12px">開啟 X SIM 隱藏</button>
+    <p class="desc" style="opacity:.85;font-style:italic">Senator, I'm Singaporean.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-secondary" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></div>
+    <h2 data-i18n="trustTitle">信任的 ADB 電腦</h2>
+    <button class="btn small" id="delAllKeysBtn" type="button" data-i18n="delAll">全部刪除</button>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <p class="desc" data-i18n-html="trustDesc">允許使用 USB 偵錯的電腦。刪除後，下次連線需要重新確認；只取得系統權限的電腦在鎖定後仍會中斷，請在下方另外授權。</p>
+    <div id="trustList"><div class="empty" data-i18n="loading">載入中…</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-primary" aria-hidden="true"><svg class="ico"><use href="#i-screen"/></svg></div>
+    <h2 data-i18n="sessTitle">螢幕關閉時的 ADB 權限</h2>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <p class="desc" data-i18n="sessDesc">只有這裡授權的電腦，在螢幕鎖定後仍可使用 ADB。上方若有電腦未授權，鎖定時 ADB 會全部中斷 —— 請授權或刪除它。</p>
+    <div id="sessList"><div class="empty" data-i18n="loading">載入中…</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-secondary" aria-hidden="true"><svg class="ico"><use href="#i-tools"/></svg></div>
+    <h2 data-i18n="recTitle">救援與恢復方式</h2>
+    <span class="chev" aria-hidden="true"><svg class="ico"><use href="#i-chev"/></svg></span>
+  </div>
+  <div class="cardBody">
+    <ol class="steps">
+      <li data-i18n-html="rec1"><b>預設 30 分鐘後自動恢復</b>：就算忘記關也不會一直鎖著。</li>
+      <li data-i18n-html="rec2"><b>在手機上解除</b>：USB 被切斷時，用手機瀏覽器開啟 <b>http://127.0.0.1:8098/</b> 登入後點「立即恢復 USB 資料」。</li>
+      <li data-i18n-html="rec3"><b>頁面打不開</b>：解鎖後確認「開發人員選項 → USB 偵錯」仍開啟；或是在還能連 ADB 時執行：<br><code>su -c 'sh /data/adb/lock_guard.sh usbcut off'</code></li>
+      <li data-i18n-html="rec4"><b>重新啟動不會解除</b>：狀態儲存在 <b>/data/adb/lock_guard.usbcut</b>，重新啟動後仍會繼續生效。</li>
+      <li data-i18n-html="rec5">真的不行時：進入<b>安全模式</b>，或刪除該檔案後重新啟動，就能恢復 USB。</li>
+    </ol>
+  </div>
+</div>
+
+</div>
+
+<div class="foot" data-i18n="foot">lock_guard 面板 · 127.0.0.1:8098 · 每 5 秒更新</div>
+<div class="sheetMask" id="settingsMask" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheetHead">
+      <h2 id="sheetTitle" data-i18n="settingsTitle">設定</h2>
+      <button class="sheetClose" id="sheetClose" type="button" data-i18n-title="close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <button class="sheetItem" id="sheetAccount" type="button" style="display:none">
+      <span class="sheetIco" aria-hidden="true"><svg class="ico"><use href="#i-key"/></svg></span>
+      <span class="sheetTxt"><span class="t" data-i18n="setAccount">修改使用者名稱與密碼</span><span class="d" data-i18n="setAccountSub">在瀏覽器開啟面板時使用的登入帳號</span></span>
+      <span class="sheetArrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+    </button>
+    <a class="sheetItem" href="holiday.html" id="sheetUi">
+      <span class="sheetIco" aria-hidden="true"><svg class="ico"><use href="#i-palette"/></svg></span>
+      <span class="sheetTxt"><span class="t" data-i18n="setUi">節日主題與圖示</span><span class="d" data-i18n="setUiSub">節日小動畫、桌面圖示顏色</span></span>
+      <span class="sheetArrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg></span>
+    </a>
+    <div class="sheetLang">
+      <span class="sheetLangLbl" data-i18n="language">語言</span>
+      <div class="langs" role="group" aria-label="Language">
+        <button class="lang" data-lang="zh-Hant" type="button">繁體中文</button>
+        <button class="lang" data-lang="en" type="button">English</button>
+        <button class="lang" data-lang="fr-CA" type="button">Français</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var DICT = {
+  'zh-Hant': {
+    title:'Dumb Cat Security Module by ServalCandle',
+    aiNote:'完全由 AI 生成',
+    settings:'設定', settingsTitle:'設定', settingsTip:'設定：語言', close:'關閉', language:'語言',
+    setAccount:'修改使用者名稱與密碼', setAccountSub:'在瀏覽器開啟面板時使用的登入帳號',
+    setUi:'節日主題與圖示', setUiSub:'節日小動畫、桌面圖示顏色',
+    connWait:'連線中…', connOk:'已連線', connFail:'連線失敗',
+    stTitle:'目前狀態', stLock:'螢幕鎖定', stLocked:'已鎖定', stUnlocked:'未鎖定',
+    stUsb:'USB 連線', stUsbOn:'已連線', stUsbOff:'未連線', stCharging:'充電中',
+    stUsbData:'USB 資料訊號', stCut:'已切斷', stNormal:'正常', stUnknown:'未知',
+    stAdb:'ADB / 無線偵錯', adbOn:'ADB 開啟', adbOff:'ADB 關閉', wifiOn:'無線開啟', wifiOff:'無線關閉',
+    stAppliedPre:'防護狀態：鎖定時禁止下拉通知', stActive:'生效中', stInactive:'未生效', stUsbDataPre:'USB 資料',
+    cutTitle:'徹底切斷 USB 資料',
+    cutDesc:'開啟後手機只會充電，電腦看不到它（ADB、傳輸檔案全部中斷）。不影響 Wi‑Fi、行動網路與充電。',
+    autoLabel:'自動恢復', auto15:'15 分鐘', auto30:'30 分鐘（推薦）', auto60:'60 分鐘', auto0:'不自動恢復',
+    autoHint:'時間到會自動解除，就算忘記關也不會一直鎖著。',
+    cutBannerTitle:'USB 資料已切斷', cutBannerSub:'（電腦無法存取手機）',
+    cutRemainNever:'目前設定為「不自動恢復」，請記得手動關閉。',
+    cutRemainUntil:'將於 {time} 自動恢復（剩餘 {dur}）。',
+    restoreBtn:'立即恢復 USB 資料',
+    loading:'載入中…',
+    trustTitle:'信任的 ADB 電腦', delAll:'全部刪除', delBtn:'刪除',
+    trustDesc:'允許使用 USB 偵錯的電腦。刪除後，下次連線需要重新確認；只取得系統權限的電腦在鎖定後仍會中斷，請在下方另外授權。',
+    trustEmpty:'目前沒有信任的電腦 —— 任何電腦使用 USB 偵錯都需要在手機上確認。',
+    trustFp:'指紋 {fp}',
+    stSess:'螢幕關閉 ADB', sessAllOk:'{a}/{n} 台已授權', sessWarn:'{a}/{n} 台 · 有未授權', sessNone:'沒有信任的電腦',
+    grantSessBtn:'授予螢幕關閉權限', grantedPill:'已授權螢幕關閉',
+    grantConfirm:'要授予這台電腦「螢幕關閉時仍可使用 ADB」的權限嗎？\n\n{label}\n{fp}\n\n授權後，鎖定或螢幕關閉時它仍可使用 ADB。',
+    sessGranted:'已授予螢幕關閉權限',
+    sessTitle:'螢幕關閉時的 ADB 權限',
+    sessDesc:'只有這裡授權的電腦，在螢幕鎖定後仍可使用 ADB。上方若有電腦未授權，鎖定時 ADB 會全部中斷 —— 請授權或刪除它。',
+    sessEmpty:'還沒有電腦取得螢幕關閉權限 —— 請在上方點「授予螢幕關閉權限」。',
+    sessFp:'指紋 {fp}', sessCreated:'授權於 {time}', sessExpPerm:'永久有效', sessExpUntil:'有效至 {time}',
+    sessStOk:'生效中', sessStExpired:'已過期', sessStOrphan:'系統未信任', sessKeyLabel:'系統標籤：{label}',
+    renameBtn:'重新命名', delSessBtn:'撤銷權限', renamePrompt:'輸入這台電腦的新名稱：', renamed:'已重新命名', sessRevoked:'已撤銷螢幕關閉權限',
+    revokeSessConfirm:'要撤銷這台電腦的螢幕關閉 ADB 權限嗎？撤銷後，鎖定時它將無法使用 ADB。',
+    delConfirm:'要刪除這台電腦的 ADB 授權嗎？下次連線需要重新確認，目前的連線也會立刻中斷。',
+    delAllConfirm:'要刪除所有信任的電腦嗎？下次連線都需要重新確認，目前的 ADB 連線會立刻中斷。',
+    deleted:'已刪除', deletedAll:'已全部刪除',
+    recTitle:'救援與恢復方式',
+    rec1:'<b>預設 30 分鐘後自動恢復</b>：就算忘記關也不會一直鎖著。',
+    rec2:'<b>在手機上解除</b>：USB 被切斷時，用手機瀏覽器開啟 <b>http://127.0.0.1:8098/</b> 登入後點「立即恢復 USB 資料」。',
+    rec3:'<b>頁面打不開</b>：解鎖後確認「開發人員選項 → USB 偵錯」仍開啟；或是在還能連 ADB 時執行：<br><code>su -c \'sh /data/adb/lock_guard.sh usbcut off\'</code>',
+    rec4:'<b>重新啟動不會解除</b>：狀態儲存在 <b>/data/adb/lock_guard.usbcut</b>，重新啟動後仍會繼續生效。',
+    rec5:'真的不行時：進入<b>安全模式</b>，或刪除該檔案後重新啟動，就能恢復 USB。',
+    foot:'lock_guard 面板 · 127.0.0.1:8098 · 每 5 秒更新',
+    toastCut:'已切斷 USB 資料', toastRestored:'已恢復 USB 資料', toastNever:'已設為不自動恢復', toastAuto:'自動恢復時間已更新為 {n} 分鐘',
+    confirmCutNever:'不自動恢復！之後若連不上手機，只能在手機本頁解除。\n\n確定要切斷 USB 資料嗎？',
+    confirmCutTimed:'將於 {n} 分鐘後自動恢復。\n\n確定要徹底切斷 USB 資料嗎？',
+    wadbTitle:'無線 ADB',
+    wadbDesc:'一鍵開關無線偵錯，電腦與手機連上同一個 Wi‑Fi 就能使用無線 ADB。螢幕鎖定且未授予這台電腦螢幕關閉權限時無法開啟。',
+    wadbBannerTitle:'無線 ADB 已開啟',
+    wadbPort:'連接埠 {port} · 在電腦執行 adb connect 手機IP:連接埠 即可連線',
+    wadbNoPort:'連接埠正在分配中，稍後可在「開發人員選項 → 無線偵錯」查看',
+    toastWadbOn:'已開啟無線 ADB', toastWadbOff:'已關閉無線 ADB',
+    wadbLockedErr:'螢幕已鎖定且沒有螢幕關閉權限，請先解鎖或授予這台電腦權限',
+    wadbIslandErr:'孤島模式開啟中，請先關閉才能開啟無線 ADB',
+    wadbLockedByIsland:'孤島模式開啟中：無線 ADB 已關閉並鎖定，關閉孤島模式後才能再開啟。',
+    cutLockedByIsland:'孤島模式開啟中：這個開關已鎖定，USB 會保持切斷且不會自動恢復；請先關閉孤島模式。',
+    islRemainManual:'USB 資料已切斷且不會自動恢復，關閉孤島模式後才會恢復。',
+    islTitle:'孤島模式',
+    islDesc:'一鍵斷網：行動網路變成「無服務」（不使用飛航模式），Wi‑Fi、熱點、藍牙全部關閉，無線 ADB 關閉，USB 僅充電。手動開啟 Wi‑Fi 或藍牙會立刻被關回去；關閉孤島模式後才會全部恢復。',
+    islJoke:'「威爾森！威爾森！對不起！」',
+    islBannerTitle:'孤島模式已開啟',
+    islBannerSub:'已中斷：行動網路（無服務）· Wi‑Fi · 熱點 · 藍牙 · 背景掃描 · 無線 ADB · USB 資料',
+    islBtn:'立即關閉孤島模式',
+    islConfirm:'要開啟孤島模式嗎？\n會中斷行動網路、Wi‑Fi、熱點、藍牙、無線 ADB 與 USB 資料（僅充電），關閉前不會自動恢復。',
+    toastIslOn:'已開啟孤島模式', toastIslOff:'已關閉孤島模式，已恢復先前狀態',
+    durSec:'{n} 秒', durMin:'{n} 分鐘', durHour:'{h} 小時 {m} 分',
+    xsimTitle:'隱藏 X 的 SIM 資訊',
+    xsimDesc:'只讓 X 以為 SIM 是新加坡 Singtel（52501）；切換後會自動重新啟動 X。需要 Vector 與 X 都在執行。',
+    xsimRunning:'已啟用', xsimStopped:'已停用', xsimNoVector:'Vector 未執行',
+    xsimEnable:'開啟 X SIM 隱藏', xsimDisable:'關閉 X SIM 隱藏',
+    xsimOnConfirm:'開啟 X 的 SIM 隱藏？\nX 會看到 Singtel（新加坡 52501），並自動重新啟動。',
+    xsimOffConfirm:'關閉 X 的 SIM 隱藏？\nX 會看到真實 SIM，並自動重新啟動。',
+    xsimOnBusy:'正在開啟 X SIM 隱藏…', xsimOffBusy:'正在關閉 X SIM 隱藏…',
+    xsimOnDone:'已開啟 X SIM 隱藏，X 已停止', xsimOffDone:'已關閉 X SIM 隱藏，X 已停止',
+    xsimFail:'操作失敗：{e}', xsimUnknown:'未知錯誤'
+  },
+  'en': {
+    title:'Dumb Cat Security Module by ServalCandle',
+    aiNote:'Entirely AI-generated',
+    settings:'Settings', settingsTitle:'Settings', settingsTip:'Settings: language', close:'Close', language:'Language',
+    setAccount:'Change username and password', setAccountSub:'Sign-in used when the panel is opened in a browser',
+    setUi:'Holiday themes & icon', setUiSub:'Holiday animations, home screen icon color',
+    connWait:'Connecting…', connOk:'Connected', connFail:'Connection failed',
+    stTitle:'Status', stLock:'Screen lock', stLocked:'Locked', stUnlocked:'Unlocked',
+    stUsb:'USB connection', stUsbOn:'Connected', stUsbOff:'Not connected', stCharging:'Charging',
+    stUsbData:'USB data signal', stCut:'Cut off', stNormal:'Normal', stUnknown:'Unknown',
+    stAdb:'ADB / Wireless debugging', adbOn:'ADB on', adbOff:'ADB off', wifiOn:'Wireless on', wifiOff:'Wireless off',
+    stAppliedPre:'Guard: notification shade blocked when locked', stActive:'Active', stInactive:'Inactive', stUsbDataPre:'USB data',
+    cutTitle:'Cut all USB data',
+    cutDesc:'Phone charges only — computers can\'t see it (no ADB, no file transfer). Wi‑Fi, mobile data and charging keep working.',
+    autoLabel:'Auto-restore', auto15:'15 min', auto30:'30 min (recommended)', auto60:'60 min', auto0:'Never',
+    autoHint:'Lifts the cut automatically so you can\'t lock yourself out.',
+    cutBannerTitle:'USB data is cut off', cutBannerSub:' (computers cannot access the phone)',
+    cutRemainNever:'Set to "Never auto-restore" — remember to turn it off manually.',
+    cutRemainUntil:'Auto-restores at {time} (in {dur}).',
+    restoreBtn:'Restore USB data now',
+    loading:'Loading…',
+    trustTitle:'Trusted ADB computers', delAll:'Delete all', delBtn:'Delete',
+    trustDesc:'Computers allowed to use USB debugging. Deleting one means it must be re-approved next time; system-only access still drops when locked — grant screen-off access below.',
+    trustEmpty:'No trusted computers — every computer must be confirmed on the phone for USB debugging.',
+    trustFp:'Fingerprint {fp}',
+    stSess:'Screen-off ADB', sessAllOk:'{a}/{n} granted', sessWarn:'{a}/{n} · ungranted left', sessNone:'No trusted computers',
+    grantSessBtn:'Grant screen-off', grantedPill:'Screen-off granted',
+    grantConfirm:'Grant screen-off ADB access?\n\n{label}\n{fp}\n\nIt can keep using ADB while the phone is locked.',
+    sessGranted:'Screen-off access granted',
+    sessTitle:'Screen-off ADB access',
+    sessDesc:'Only computers granted here can use ADB while locked. If a trusted computer above isn\'t granted, ADB is cut for everyone when locked — grant it or delete it.',
+    sessEmpty:'No computer has screen-off access yet — tap "Grant screen-off" above.',
+    sessFp:'Fingerprint {fp}', sessCreated:'Granted {time}', sessExpPerm:'Never expires', sessExpUntil:'Expires {time}',
+    sessStOk:'Active', sessStExpired:'Expired', sessStOrphan:'Not system-trusted', sessKeyLabel:'System label: {label}',
+    renameBtn:'Rename', delSessBtn:'Revoke', renamePrompt:'New label for this computer:', renamed:'Renamed', sessRevoked:'Screen-off access revoked',
+    revokeSessConfirm:'Revoke screen-off ADB access? It won\'t be able to use ADB while locked.',
+    delConfirm:'Delete this computer\'s ADB authorization? It must be re-approved next time, and the current connection drops now.',
+    delAllConfirm:'Delete all trusted computers? Every computer must be re-approved, and ADB drops now.',
+    deleted:'Deleted', deletedAll:'All deleted',
+    recTitle:'Recovery',
+    rec1:'<b>Auto-restores in 30 min by default</b>, so you can\'t lock yourself out.',
+    rec2:'<b>On the phone</b>: open <b>http://127.0.0.1:8098/</b> in the phone browser, sign in, then tap "Restore USB data now".',
+    rec3:'<b>Page won\'t open?</b> Unlock and check Developer options → USB debugging; or with ADB run:<br><code>su -c \'sh /data/adb/lock_guard.sh usbcut off\'</code>',
+    rec4:'<b>Rebooting won\'t undo it</b>: the state is in <b>/data/adb/lock_guard.usbcut</b> and re-applies after boot.',
+    rec5:'Last resort: boot into <b>safe mode</b>, or delete that file and reboot.',
+    foot:'lock_guard panel · 127.0.0.1:8098 · refreshes every 5 s',
+    toastCut:'USB data cut', toastRestored:'USB data restored', toastNever:'Set to never auto-restore', toastAuto:'Auto-restore updated to {n} minutes',
+    confirmCutNever:'No auto-restore! If you lose access, you can only undo it from the phone\'s local page.\n\nCut USB data?',
+    confirmCutTimed:'Auto-restores in {n} minutes.\n\nCut all USB data?',
+    wadbTitle:'Wireless ADB',
+    wadbDesc:'One-tap wireless debugging over Wi‑Fi. Can\'t be turned on while locked unless this computer has screen-off access.',
+    wadbBannerTitle:'Wireless ADB is on',
+    wadbPort:'Port {port} · run adb connect <phone-ip>:<port> on the computer',
+    wadbNoPort:'Port is being assigned — check Developer options → Wireless debugging in a moment',
+    toastWadbOn:'Wireless ADB on', toastWadbOff:'Wireless ADB off',
+    wadbLockedErr:'Phone is locked without a screen-off grant — unlock or grant this computer',
+    wadbIslandErr:'Cast Away mode is on — turn it off first to enable wireless ADB',
+    wadbLockedByIsland:'Cast Away mode is on: wireless ADB is off and locked until you turn it off.',
+    cutLockedByIsland:'Cast Away mode is on: this switch is locked and USB stays cut. Turn Cast Away mode off first.',
+    islRemainManual:'USB data is cut and won\'t auto-restore — it returns when you turn Cast Away mode off.',
+    islTitle:'Cast Away mode',
+    islDesc:'One tap offline: cellular shows "No service" (no airplane mode), Wi‑Fi/hotspot/Bluetooth off, wireless ADB off, USB charging only. Wi‑Fi/Bluetooth turned back on gets cut again right away; everything returns when you turn Cast Away mode off.',
+    islJoke:'"Wilson! Wilson! I\'m sorry!"',
+    islBannerTitle:'Cast Away mode is on',
+    islBannerSub:'Cut: cellular (no service) · Wi‑Fi · hotspot · Bluetooth · background scanning · wireless ADB · USB data',
+    islBtn:'Turn Cast Away mode off now',
+    islConfirm:'Turn on Cast Away mode?\nCuts cellular, Wi‑Fi, hotspot, Bluetooth, wireless ADB and USB data (charging only). Nothing comes back until you turn it off.',
+    toastIslOn:'Cast Away mode on', toastIslOff:'Cast Away mode off — previous state restored',
+    durSec:'{n}s', durMin:'{n} min', durHour:'{h} h {m} min',
+    xsimTitle:'Hide SIM info from X',
+    xsimDesc:'Makes X see a Singtel (Singapore, 52501) SIM; toggling restarts X automatically. Requires Vector and X to be running.',
+    xsimRunning:'Enabled', xsimStopped:'Disabled', xsimNoVector:'Vector not running',
+    xsimEnable:'Enable X SIM spoof', xsimDisable:'Disable X SIM spoof',
+    xsimOnConfirm:'Turn on the SIM spoof for X?\nX will see Singtel (Singapore 52501) and restart.',
+    xsimOffConfirm:'Turn off the SIM spoof for X?\nX will see the real SIM and restart.',
+    xsimOnBusy:'Enabling X SIM spoof…', xsimOffBusy:'Disabling X SIM spoof…',
+    xsimOnDone:'X SIM spoof enabled — X stopped', xsimOffDone:'X SIM spoof disabled — X stopped',
+    xsimFail:'Action failed: {e}', xsimUnknown:'unknown error'
+  },
+  'fr-CA': {
+    title:'Dumb Cat Security Module by ServalCandle',
+    aiNote:'Entièrement généré par IA',
+    settings:'Paramètres', settingsTitle:'Paramètres', settingsTip:'Paramètres : langue', close:'Fermer', language:'Langue',
+    setAccount:'Modifier le nom d\'utilisateur et le mot de passe', setAccountSub:'Compte utilisé pour ouvrir le panneau dans un navigateur',
+    setUi:'Thèmes des fêtes et icône', setUiSub:'Animations des fêtes, couleur de l\'icône d\'accueil',
+    connWait:'Connexion…', connOk:'Connecté', connFail:'Échec de la connexion',
+    stTitle:'État actuel', stLock:'Écran verrouillé', stLocked:'Verrouillé', stUnlocked:'Déverrouillé',
+    stUsb:'Connexion USB', stUsbOn:'Connecté', stUsbOff:'Non connecté', stCharging:'En charge',
+    stUsbData:'Signal de données USB', stCut:'Coupé', stNormal:'Normal', stUnknown:'Inconnu',
+    stAdb:'ADB / Débogage sans fil', adbOn:'ADB activé', adbOff:'ADB désactivé', wifiOn:'Sans fil activé', wifiOff:'Sans fil désactivé',
+    stAppliedPre:'Protection : panneau de notifications bloqué au verrouillage', stActive:'Actif', stInactive:'Inactif', stUsbDataPre:'Données USB',
+    cutTitle:'Couper toutes les données USB',
+    cutDesc:'Le téléphone ne fait que se charger : aucun ordinateur ne le voit (ni ADB, ni transfert de fichiers). Le Wi‑Fi, les données cellulaires et la charge continuent de fonctionner.',
+    autoLabel:'Rétablissement automatique', auto15:'15 min', auto30:'30 min (recommandé)', auto60:'60 min', auto0:'Jamais',
+    autoHint:'Le blocage se lève tout seul pour éviter de rester coincé.',
+    cutBannerTitle:'Données USB coupées', cutBannerSub:' (les ordinateurs ne peuvent pas accéder au téléphone)',
+    cutRemainNever:'Réglé sur « Jamais » — pensez à le désactiver manuellement.',
+    cutRemainUntil:'Rétabli à {time} (dans {dur}).',
+    restoreBtn:'Rétablir les données USB maintenant',
+    loading:'Chargement…',
+    trustTitle:'Ordinateurs ADB de confiance', delAll:'Tout supprimer', delBtn:'Supprimer',
+    trustDesc:'Ordinateurs autorisés à utiliser le débogage USB. Après suppression, il faudra l\'approuver de nouveau à la prochaine connexion ; un accès limité au système est coupé dès le verrouillage — accordez l\'accès écran éteint ci-dessous.',
+    trustEmpty:'Aucun ordinateur de confiance — chaque ordinateur doit être confirmé sur le téléphone pour le débogage USB.',
+    trustFp:'Empreinte {fp}',
+    stSess:'ADB écran éteint', sessAllOk:'{a}/{n} autorisé(s)', sessWarn:'{a}/{n} · autorisation manquante', sessNone:'Aucun ordinateur de confiance',
+    grantSessBtn:'Autoriser écran éteint', grantedPill:'Écran éteint autorisé',
+    grantConfirm:'Autoriser l\'accès ADB écran éteint ?\n\n{label}\n{fp}\n\nIl pourra continuer d\'utiliser ADB pendant que le téléphone est verrouillé.',
+    sessGranted:'Accès écran éteint accordé',
+    sessTitle:'Accès ADB écran éteint',
+    sessDesc:'Seuls les ordinateurs autorisés ici peuvent utiliser ADB une fois le téléphone verrouillé. Si un ordinateur de confiance ci-dessus n\'est pas autorisé, ADB est coupé pour tout le monde au verrouillage — autorisez-le ou supprimez-le.',
+    sessEmpty:'Aucun ordinateur n\'a encore l\'accès écran éteint — touchez « Autoriser écran éteint » ci-dessus.',
+    sessFp:'Empreinte {fp}', sessCreated:'Accordé le {time}', sessExpPerm:'N\'expire jamais', sessExpUntil:'Expire le {time}',
+    sessStOk:'Actif', sessStExpired:'Expiré', sessStOrphan:'Non approuvé par le système', sessKeyLabel:'Étiquette système : {label}',
+    renameBtn:'Renommer', delSessBtn:'Révoquer', renamePrompt:'Nouvelle étiquette pour cet ordinateur :', renamed:'Renommé', sessRevoked:'Accès écran éteint révoqué',
+    revokeSessConfirm:'Révoquer l\'accès ADB écran éteint ? Cet ordinateur ne pourra plus utiliser ADB quand le téléphone est verrouillé.',
+    delConfirm:'Supprimer l\'autorisation ADB de cet ordinateur ? Il faudra l\'approuver de nouveau à la prochaine connexion et la connexion actuelle est coupée immédiatement.',
+    delAllConfirm:'Supprimer tous les ordinateurs de confiance ? Chacun devra être approuvé de nouveau et ADB est coupé immédiatement.',
+    deleted:'Supprimé', deletedAll:'Tous supprimés',
+    recTitle:'Dépannage et récupération',
+    rec1:'<b>Rétablissement automatique après 30 min par défaut</b> : impossible de rester coincé.',
+    rec2:'<b>Sur le téléphone</b> : ouvrez <b>http://127.0.0.1:8098/</b> dans le navigateur du téléphone, connectez-vous, puis touchez « Rétablir les données USB maintenant ».',
+    rec3:'<b>La page ne s\'ouvre pas ?</b> Déverrouillez et vérifiez Options pour les développeurs → Débogage USB ; ou avec ADB :<br><code>su -c \'sh /data/adb/lock_guard.sh usbcut off\'</code>',
+    rec4:'<b>Un redémarrage ne l\'annule pas</b> : l\'état est dans <b>/data/adb/lock_guard.usbcut</b> et réappliqué au démarrage.',
+    rec5:'En dernier recours : démarrez en <b>mode sans échec</b> ou supprimez ce fichier puis redémarrez.',
+    foot:'Panneau lock_guard · 127.0.0.1:8098 · rafraîchi toutes les 5 s',
+    toastCut:'Données USB coupées', toastRestored:'Données USB rétablies', toastNever:'Réglé sur « Jamais »', toastAuto:'Rétablissement automatique : {n} minutes',
+    confirmCutNever:'Aucun rétablissement automatique ! Si vous perdez l\'accès, il ne reste que la page locale du téléphone.\n\nCouper les données USB ?',
+    confirmCutTimed:'Rétabli dans {n} minutes.\n\nCouper toutes les données USB ?',
+    wadbTitle:'ADB sans fil',
+    wadbDesc:'Activez le débogage sans fil en un geste : l\'ordinateur et le téléphone sur le même Wi‑Fi suffisent. Impossible à activer pendant le verrouillage sans autorisation écran éteint.',
+    wadbBannerTitle:'ADB sans fil activé',
+    wadbPort:'Port {port} · exécutez adb connect <IP-du-téléphone>:<port> sur l\'ordinateur',
+    wadbNoPort:'Le port est en cours d\'attribution — vérifiez Options pour les développeurs → Débogage sans fil dans un instant',
+    toastWadbOn:'ADB sans fil activé', toastWadbOff:'ADB sans fil désactivé',
+    wadbLockedErr:'Téléphone verrouillé sans autorisation écran éteint — déverrouillez ou autorisez cet ordinateur',
+    wadbIslandErr:'Le mode Île est activé — désactivez-le d\'abord pour activer ADB sans fil',
+    wadbLockedByIsland:'Le mode Île est activé : ADB sans fil est désactivé et verrouillé jusqu\'à sa désactivation.',
+    cutLockedByIsland:'Le mode Île est activé : ce commutateur est verrouillé et les données USB restent coupées. Désactivez d\'abord le mode Île.',
+    islRemainManual:'Les données USB sont coupées et ne se rétabliront pas toutes seules — elles reviennent à la désactivation du mode Île.',
+    islTitle:'Mode Île',
+    islDesc:'Un geste pour tout couper : le cellulaire affiche « Aucun service » (sans mode Avion), le Wi‑Fi, le point d\'accès et le Bluetooth s\'éteignent, ADB sans fil se ferme, l\'USB ne fait que charger. Réactiver le Wi‑Fi ou le Bluetooth est coupé aussitôt ; tout revient à la désactivation du mode Île.',
+    islJoke:'« Wilson! Wilson! Je suis désolé! »',
+    islBannerTitle:'Mode Île activé',
+    islBannerSub:'Coupés : cellulaire (aucun service) · Wi‑Fi · point d\'accès · Bluetooth · balayage en arrière-plan · ADB sans fil · données USB',
+    islBtn:'Désactiver le mode Île',
+    islConfirm:'Activer le mode Île ?\nCela coupe le cellulaire, le Wi‑Fi, le point d\'accès, le Bluetooth, ADB sans fil et les données USB (charge seulement). Rien ne revient avant la désactivation.',
+    toastIslOn:'Mode Île activé', toastIslOff:'Mode Île désactivé — état précédent rétabli',
+    durSec:'{n} s', durMin:'{n} min', durHour:'{h} h {m} min',
+    xsimTitle:'Masquer les infos SIM à X',
+    xsimDesc:'Fait croire à X que la carte SIM est Singtel (Singapour, 52501) ; le changement redémarre X automatiquement. Nécessite Vector et X en cours d\'exécution.',
+    xsimRunning:'Activé', xsimStopped:'Désactivé', xsimNoVector:'Vector n\'est pas en cours d\'exécution',
+    xsimEnable:'Activer le masquage SIM pour X', xsimDisable:'Désactiver le masquage SIM pour X',
+    xsimOnConfirm:'Activer le masquage SIM pour X ?\nX verra Singtel (Singapour 52501) et redémarrera.',
+    xsimOffConfirm:'Désactiver le masquage SIM pour X ?\nX verra la vraie carte SIM et redémarrera.',
+    xsimOnBusy:'Activation du masquage SIM pour X…', xsimOffBusy:'Désactivation du masquage SIM pour X…',
+    xsimOnDone:'Masquage SIM pour X activé — X arrêté', xsimOffDone:'Masquage SIM pour X désactivé — X arrêté',
+    xsimFail:'Échec de l\'action : {e}', xsimUnknown:'erreur inconnue'
+  }
+};
+
+// login gate strings (browser access only; the Android app never sees the login screen)
+(function(){
+  var A = {
+    'zh-Hant': {authTitle:'需要登入', authSub:'在瀏覽器中開啟面板需要輸入使用者名稱與密碼；笨貓數據台 App 內不需要登入。', authUser:'使用者名稱', authPass:'密碼', authBtn:'登入', authBad:'使用者名稱或密碼不正確', authEmpty:'請輸入使用者名稱與密碼', authNet:'連線失敗，請再試一次'},
+    'en': {authTitle:'Sign in required', authSub:'Opening the panel in a browser needs the username and password; the DumbCat app does not.', authUser:'Username', authPass:'Password', authBtn:'Sign in', authBad:'Wrong username or password', authEmpty:'Enter username and password', authNet:'Connection failed, try again'},
+    'fr-CA': {authTitle:'Connexion requise', authSub:'Ouvrir le panneau dans un navigateur demande le nom d\'utilisateur et le mot de passe ; l\'application DumbCat ne le demande pas.', authUser:'Nom d\'utilisateur', authPass:'Mot de passe', authBtn:'Se connecter', authBad:'Nom d\'utilisateur ou mot de passe incorrect', authEmpty:'Saisissez le nom d\'utilisateur et le mot de passe', authNet:'Échec de la connexion, réessayez'}
+  };
+  for (var l in A) if (DICT[l]) for (var k in A[l]) DICT[l][k] = A[l][k];
+})();
+
+var state = { lang:'en', data:null };
+
+function t(k, vars){
+  var d = DICT[state.lang] || DICT['en'];
+  var s = (d[k] !== undefined) ? d[k] : (DICT['en'][k] !== undefined ? DICT['en'][k] : k);
+  if (vars){
+    s = s.replace(/\{(\w+)\}/g, function(m, g){ return vars[g] !== undefined ? vars[g] : m; });
+  }
+  return s;
+}
+
+function normLang(l){
+  if (!l) return null;
+  if (DICT[l]) return l;
+  if (/^zh/i.test(l)) return 'zh-Hant';
+  if (/^fr/i.test(l)) return 'fr-CA';
+  if (/^en/i.test(l)) return 'en';
+  return null;
+}
+
+(function initLang(){
+  var q = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch(e){}
+  var saved = null;
+  try { saved = localStorage.getItem('lg_lang'); } catch(e){}
+  var lang = normLang(q) || normLang(saved) || normLang(navigator.language || '') || 'en';
+  state.lang = DICT[lang] ? lang : 'en';
+  if (normLang(q)) { try { localStorage.setItem('lg_lang', state.lang); } catch(e){} }
+})();
+
+  /* ---------- collapsible cards ---------- */
+  var FOLD_KEY = 'lg_fold_v1';
+  var CARD_DEFAULTS = {k_stTitle:1, k_cutTitle:1, k_trustTitle:1, k_sessTitle:1, k_recTitle:0};
+  function loadFold(){
+    try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function saveFold(m){
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(m)); } catch(e){}
+  }
+  function toggleCard(card){
+    var m = loadFold();
+    var k = card.getAttribute('data-fold-key');
+    var collapsed = !card.classList.contains('collapsed');
+    card.classList.toggle('collapsed', collapsed);
+    m[k] = collapsed ? 1 : 0;
+    saveFold(m);
+  }
+  function initCards(){
+    var saved = loadFold();
+    document.querySelectorAll('.card').forEach(function(card, idx){
+      if (card.getAttribute('data-fold-ready')) return;
+      var header = card.querySelector('.cardHead');
+      if (!header) return;
+      var kEl = card.querySelector('[data-i18n]');
+      var k = card.id || (kEl ? ('k_' + kEl.getAttribute('data-i18n')) : ('c' + idx));
+      card.setAttribute('data-fold-key', k);
+      card.setAttribute('data-fold-ready', '1');
+      var def = (CARD_DEFAULTS[k] !== undefined) ? CARD_DEFAULTS[k] : 1;
+      var collapsed = (saved[k] !== undefined) ? !!saved[k] : !def;
+      card.classList.toggle('collapsed', collapsed);
+      card.classList.add('foldable');
+      header.addEventListener('click', function(e){
+        if (e.target.closest('button, input, select, textarea, label, a, .no-fold')) return;
+        toggleCard(card);
+      });
+    });
+  }
+
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.title = t('title');
+  var _au = document.getElementById('authUser'), _ap = document.getElementById('authPass');
+  if (_au) _au.placeholder = t('authUser');
+  if (_ap) _ap.placeholder = t('authPass');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(function(el){
+    var s = t(el.getAttribute('data-i18n-title'));
+    el.setAttribute('title', s); el.setAttribute('aria-label', s);
+  });
+  document.querySelectorAll('.lang').forEach(function(el){ el.classList.toggle('active', el.getAttribute('data-lang') === state.lang); });
+  var ct = document.getElementById('connText');
+  if (ct) ct.textContent = state.connState === 'ok' ? t('connOk') : (state.connState === 'fail' ? t('connFail') : t('connWait'));
+}
+
+const $ = id => document.getElementById(id);
+function showAuth(msg){
+  var m = document.getElementById('authMask'); if (!m) return;
+  var first = !m.classList.contains('on');
+  m.classList.add('on');
+  var u = document.getElementById('authUser'), p = document.getElementById('authPass'), e = document.getElementById('authErr');
+  if (u) u.placeholder = t('authUser');
+  if (p) p.placeholder = t('authPass');
+  if (e && msg !== undefined) e.textContent = msg;
+  if (first && u && !u.value) { try { u.focus(); } catch(_){} }
+}
+function authLogin(){
+  var u = (document.getElementById('authUser').value || '').trim();
+  var p = document.getElementById('authPass').value || '';
+  var e = document.getElementById('authErr');
+  if (!u || !p) { if (e) e.textContent = t('authEmpty'); return; }
+  fetch('cgi-bin/api.sh', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'action=login&user=' + encodeURIComponent(u) + '&pass=' + encodeURIComponent(p), cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (res && res.ok) { location.reload(); return; }
+      if (e) e.textContent = t('authBad');
+      document.getElementById('authPass').value = '';
+    })
+    .catch(function(){ if (e) e.textContent = t('authNet'); });
+}
+(function(){
+  var b = document.getElementById('authBtn'); if (b) b.addEventListener('click', authLogin);
+  var p = document.getElementById('authPass'); if (p) p.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') authLogin(); });
+  var u = document.getElementById('authUser'); if (u) u.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && p) p.focus(); });
+})();
+let busy = false;
+const autoSel = $('autoSel');
+let savedAuto = null;
+try { savedAuto = localStorage.getItem('lg_auto'); } catch(e){}
+if (savedAuto !== null && [...autoSel.options].some(o => o.value === savedAuto)) autoSel.value = savedAuto;
+
+function syncAuto(){
+  var v = autoSel.value;
+  document.querySelectorAll('#autoSeg .segBtn').forEach(function(b){
+    var on = b.getAttribute('data-auto') === v;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.disabled = autoSel.disabled;
+  });
+}
+document.querySelectorAll('#autoSeg .segBtn').forEach(function(b){
+  b.addEventListener('click', function(){
+    if (autoSel.disabled) return;
+    autoSel.value = b.getAttribute('data-auto');
+    syncAuto();
+    autoSel.dispatchEvent(new Event('change'));
+  });
+});
+syncAuto();
+
+document.querySelectorAll('.lang').forEach(function(el){
+  el.addEventListener('click', function(){
+    var l = el.getAttribute('data-lang');
+    if (!DICT[l]) return;
+    state.lang = l;
+    try { localStorage.setItem('lg_lang', l); } catch(e){}
+    applyLang();
+    render();
+  });
+});
+
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._tm); el._tm = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function fmtDur(sec){
+  if (sec < 0) return '—';
+  if (sec < 60) return t('durSec', {n: sec});
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60);
+  if (h > 0) return t('durHour', {h: h, m: m});
+  return t('durMin', {n: m});
+}
+function fmtTime(epoch){
+  if (!epoch) return '—';
+  const d = new Date(epoch * 1000);
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getMonth()+1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+let xsimBusy = false;
+function renderXsim(){
+  const x = (state.data && state.data.xsim) || { running:false, enabled:false };
+  const running = !!x.running, enabled = !!x.enabled;
+  const on = running && enabled;
+  $('xsimDot').style.background = !running ? 'var(--warn)' : (enabled ? 'var(--ok)' : 'var(--muted)');
+  $('xsimStateText').textContent = !running ? t('xsimNoVector') : (enabled ? t('xsimRunning') : t('xsimStopped'));
+  const btn = $('xsimToggle');
+  btn.textContent = on ? t('xsimDisable') : t('xsimEnable');
+  btn.className = 'btn ' + (on ? 'danger' : 'primary');
+  btn.disabled = xsimBusy || !running;
+}
+
+function render(){
+  if (!state.data) return;
+  const s = state.data;
+
+  $('stLock').innerHTML = s.locked ? '<span class="warn">' + esc(t('stLocked')) + '</span>' : '<span class="ok">' + esc(t('stUnlocked')) + '</span>';
+  $('stUsb').innerHTML = s.usb.connected ? '<span class="ok">' + esc(t('stUsbOn')) + '</span>' + (s.usb.charging ? ' · ' + esc(t('stCharging')) : '') : '<span class="muted">' + esc(t('stUsbOff')) + '</span>';
+  $('stUsbData').innerHTML = s.usbcut.active ? '<span class="bad">' + esc(t('stCut')) + '</span>' : (s.usb.data === 'enabled' ? '<span class="ok">' + esc(t('stNormal')) + '</span>' : (s.usb.data === 'disabled' ? '<span class="bad">' + esc(t('stCut')) + '</span>' : '<span class="muted">' + esc(t('stUnknown')) + '</span>'));
+  $('stAdb').innerHTML = (s.adb_enabled === '1' ? '<span class="ok">' + esc(t('adbOn')) + '</span>' : '<span class="bad">' + esc(t('adbOff')) + '</span>') + ' / ' + (s.adb_wifi_enabled === '1' ? '<span class="ok">' + esc(t('wifiOn')) + '</span>' : '<span class="muted">' + esc(t('wifiOff')) + '</span>');
+
+  let ap = s.applied || '';
+  let lockOn = ap.includes('shade=1'), usbOff = ap.includes('usb=1');
+  $('stApplied').innerHTML = esc(t('stAppliedPre')) + ' ' + (lockOn ? '<span class="ok">' + esc(t('stActive')) + '</span>' : '<span class="muted">' + esc(t('stInactive')) + '</span>') + ' · ' + esc(t('stUsbDataPre')) + ' ' + (usbOff ? '<span class="bad">' + esc(t('stCut')) + '</span>' : '<span class="ok">' + esc(t('stNormal')) + '</span>');
+
+  const sw = $('cutSwitch');
+  if (!busy) sw.checked = s.usbcut.active;
+  $('cutBanner').classList.toggle('on', s.usbcut.active);
+  if (s.usbcut.active) {
+    $('cutRemain').textContent = s.usbcut.expires === 0 ? t('cutRemainNever') : t('cutRemainUntil', {time: fmtTime(s.usbcut.expires), dur: fmtDur(s.usbcut.remaining)});
+    if (s.usbcut.expires === 0) $('autoSel').value = '0';
+  }
+
+  const wOn = s.adb_wifi_enabled === '1';
+  if (!busy) $('wadbSwitch').checked = wOn;
+  $('wadbBanner').classList.toggle('on', wOn);
+  if (wOn) {
+    const wp = (s.wifiadb && s.wifiadb.port) ? s.wifiadb.port : 0;
+    $('wadbPort').textContent = wp ? t('wadbPort', {port: wp}) : t('wadbNoPort');
+  }
+
+  const isl = s.island || {};
+  const islActive = !!isl.active;
+  if (!busy) $('islSwitch').checked = islActive;
+  $('islBanner').classList.toggle('on', islActive);
+  // island mode owns USB data cut + wireless ADB: lock their standalone controls (grey, not clickable) until it is turned off
+  $('cutSwitch').disabled = islActive;
+  $('autoSel').disabled = islActive;
+  syncAuto();
+  $('restoreBtn').disabled = islActive;
+  $('wadbSwitch').disabled = islActive;
+  $('cutLockNote').style.display = islActive ? '' : 'none';
+  $('wadbLockNote').style.display = islActive ? '' : 'none';
+
+  const keys = s.adbkeys || [];
+  if (!keys.length) {
+    $('trustList').innerHTML = '<div class="empty">' + esc(t('trustEmpty')) + '</div>';
+  } else {
+    $('trustList').innerHTML = keys.map(x => {
+      const gbtn = x.granted
+        ? `<span class="pill"><span class="dot" style="background:var(--ok)"></span>${esc(t('grantedPill'))}</span>`
+        : `<button class="btn small" data-grantsess="${esc(x.sha)}" data-glabel="${esc(x.label)}">${esc(t('grantSessBtn'))}</button>`;
+      return `<div class="sess"><div><div class="name">${esc(x.label)}</div><div class="meta">${esc(t('trustFp', {fp: x.fp})).replace(/:/g, ':<wbr>')}</div></div><div class="actions">${gbtn}<button class="btn small" data-delkey="${esc(x.id)}">${esc(t('delBtn'))}</button></div></div>`;
+    }).join('');
+  }
+
+  const sess = s.sessions || [];
+  if (!sess.length) {
+    $('sessList').innerHTML = '<div class="empty">' + esc(t('sessEmpty')) + '</div>';
+  } else {
+    $('sessList').innerHTML = sess.map(x => {
+      const st = !x.in_system ? `<span class="bad">${esc(t('sessStOrphan'))}</span>` : ((x.exp > 0 && x.exp <= s.now) ? `<span class="bad">${esc(t('sessStExpired'))}</span>` : `<span class="ok">${esc(t('sessStOk'))}</span>`);
+      const expTxt = x.exp === 0 ? t('sessExpPerm') : t('sessExpUntil', {time: fmtTime(x.exp)});
+      const shortFp = String(x.fp || '').slice(0, 16) + '…';
+      const keyLine = (x.in_system && x.key_label) ? `<br>${esc(t('sessKeyLabel', {label: x.key_label}))}` : '';
+      return `<div class="sess"><div><div class="name">${esc(x.label)} ${st}</div><div class="meta">${esc(t('sessFp', {fp: shortFp}))} · ${esc(t('sessCreated', {time: fmtTime(x.created)}))} · ${esc(expTxt)}${keyLine}</div></div><div class="actions"><button class="btn small" data-renamesess="${esc(x.id)}" data-rlabel="${esc(x.label)}">${esc(t('renameBtn'))}</button><button class="btn small danger" data-revokesess="${esc(x.id)}">${esc(t('delSessBtn'))}</button></div></div>`;
+    }).join('');
+  }
+  if (s.sess) {
+    const ok = s.sess.valid;
+    const txt = s.sess.keys === 0 ? t('sessNone') : (ok ? t('sessAllOk', {a: s.sess.authorized, n: s.sess.keys}) : t('sessWarn', {a: s.sess.authorized, n: s.sess.keys}));
+    $('stSess').innerHTML = (s.sess.keys === 0 ? '<span class="muted">' : (ok ? '<span class="ok">' : '<span class="warn">')) + esc(txt) + '</span>';
+  }
+  renderXsim();
+}
+
+function setConn(ok){
+  state.connState = ok ? 'ok' : 'fail';
+  $('connDot').style.background = ok ? 'var(--ok)' : 'var(--bad)';
+  $('connText').textContent = ok ? t('connOk') : t('connFail');
+}
+
+async function refresh(){
+  if (document.hidden) return;
+  try {
+    const r = await fetch('cgi-bin/api.sh', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'action=status', cache:'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    if (j && j.error === 'auth') { showAuth(); return; }
+    state.data = j;
+    setConn(true);
+    render();
+  } catch(e) {
+    setConn(false);
+  }
+}
+async function post(params){
+  try {
+    const r = await fetch('cgi-bin/api.sh', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: params});
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (j && j.error === 'auth') { showAuth(); return null; }
+    return j;
+  } catch(e) { return null; }
+}
+
+$('cutSwitch').addEventListener('change', async e => {
+  if (state.data && state.data.island && state.data.island.active) { render(); return; }
+  if (busy) return; busy = true;
+  try {
+    const on = e.target.checked;
+    if (on) {
+      const mins = autoSel.value;
+      const tip = mins === '0' ? t('confirmCutNever') : t('confirmCutTimed', {n: mins});
+      if (!confirm(tip)) { e.target.checked = false; return; }
+      try { localStorage.setItem('lg_auto', mins); } catch(_){}
+      const r = await post(`action=usbcut&on=1&minutes=${mins}`);
+      if (r) { state.data = r; toast(t('toastCut')); } else { toast(t('connFail')); }
+    } else {
+      const r = await post('action=usbcut&on=0');
+      if (r) { state.data = r; toast(t('toastRestored')); } else { toast(t('connFail')); }
+    }
+  } finally { busy = false; render(); }
+});
+
+autoSel.addEventListener('change', async () => {
+  if (state.data && state.data.island && state.data.island.active) { render(); return; }
+  try { localStorage.setItem('lg_auto', autoSel.value); } catch(_){}
+  if (state.data && state.data.usbcut.active) {
+    const r = await post(`action=usbcut&on=1&minutes=${autoSel.value}`);
+    if (r) {
+      state.data = r;
+      toast(autoSel.value === '0' ? t('toastNever') : t('toastAuto', {n: autoSel.value}));
+    } else toast(t('connFail'));
+    render();
+  }
+});
+
+$('restoreBtn').addEventListener('click', async () => {
+  if (state.data && state.data.island && state.data.island.active) { render(); return; }
+  const r = await post('action=usbcut&on=0');
+  if (r) { state.data = r; toast(t('toastRestored')); } else toast(t('connFail'));
+  render();
+});
+
+$('wadbSwitch').addEventListener('change', async e => {
+  if (state.data && state.data.island && state.data.island.active) { render(); return; }
+  if (busy) return; busy = true;
+  try {
+    const on = e.target.checked;
+    const r = await post('action=wifiadb&on=' + (on ? '1' : '0'));
+    if (r) {
+      state.data = r;
+      if (r.wifiadb && r.wifiadb.err === 'locked_no_session') toast(t('wadbLockedErr'));
+      else if (r.wifiadb && r.wifiadb.err === 'island_on') toast(t('wadbIslandErr'));
+      else toast(on ? t('toastWadbOn') : t('toastWadbOff'));
+      setTimeout(refresh, 1500);
+    } else toast(t('connFail'));
+  } finally { busy = false; render(); }
+});
+
+$('islSwitch').addEventListener('change', async e => {
+  if (busy) return; busy = true;
+  try {
+    const on = e.target.checked;
+    if (on && !confirm(t('islConfirm'))) { e.target.checked = false; return; }
+    const r = await post('action=island&on=' + (on ? '1' : '0'));
+    if (r) { state.data = r; toast(on ? t('toastIslOn') : t('toastIslOff')); setTimeout(refresh, 1500); } else toast(t('connFail'));
+  } finally { busy = false; render(); }
+});
+
+$('islBtn').addEventListener('click', async () => {
+  if (busy) return; busy = true;
+  try {
+    const r = await post('action=island&on=0');
+    if (r) { state.data = r; toast(t('toastIslOff')); setTimeout(refresh, 1500); } else toast(t('connFail'));
+  } finally { busy = false; render(); }
+});
+
+$('trustList').addEventListener('click', async e => {
+  const gs = e.target.getAttribute('data-grantsess');
+  if (gs) {
+    const gl = e.target.getAttribute('data-glabel') || '';
+    if (!confirm(t('grantConfirm', {label: gl, fp: gs.slice(0, 16) + '…'}))) return;
+    const r = await post('action=grantsess&fp=' + encodeURIComponent(gs) + '&label=' + encodeURIComponent(gl));
+    if (r) { state.data = r; toast(t('sessGranted')); } else toast(t('connFail'));
+    render();
+    return;
+  }
+  const id = e.target.getAttribute('data-delkey');
+  if (!id) return;
+  if (!confirm(t('delConfirm'))) return;
+  const r = await post('action=delkey&id=' + encodeURIComponent(id));
+  if (r) { toast(t('deleted')); setTimeout(refresh, 1800); } else toast(t('connFail'));
+});
+
+$('sessList').addEventListener('click', async e => {
+  const rid = e.target.getAttribute('data-renamesess');
+  if (rid) {
+    const cur = e.target.getAttribute('data-rlabel') || '';
+    const nv = prompt(t('renamePrompt'), cur);
+    if (nv === null) return;
+    const lab = nv.trim();
+    if (!lab) return;
+    const r = await post('action=renamesess&id=' + encodeURIComponent(rid) + '&label=' + encodeURIComponent(lab));
+    if (r) { state.data = r; toast(t('renamed')); } else toast(t('connFail'));
+    render();
+    return;
+  }
+  const vid = e.target.getAttribute('data-revokesess');
+  if (!vid) return;
+  if (!confirm(t('revokeSessConfirm'))) return;
+  const r = await post('action=revokesess&id=' + encodeURIComponent(vid));
+  if (r) { state.data = r; toast(t('sessRevoked')); } else toast(t('connFail'));
+  render();
+});
+
+$('delAllKeysBtn').addEventListener('click', async () => {
+  if (!confirm(t('delAllConfirm'))) return;
+  const r = await post('action=delallkeys');
+  if (r) { toast(t('deletedAll')); setTimeout(refresh, 2600); } else toast(t('connFail'));
+});
+
+$('xsimToggle').addEventListener('click', async () => {
+  const x = (state.data && state.data.xsim) || {};
+  if (xsimBusy || !x.running) return;
+  const on = !!x.enabled;
+  if (!confirm(t(on ? 'xsimOffConfirm' : 'xsimOnConfirm'))) return;
+  xsimBusy = true; renderXsim();
+  toast(t(on ? 'xsimOffBusy' : 'xsimOnBusy'));
+  const r = await post('action=' + (on ? 'xsimoff' : 'xsimon'));
+  xsimBusy = false;
+  if (r) {
+    state.data = r;
+    if (r.xsim && r.xsim.err) toast(t('xsimFail', {e: r.xsim.err}));
+    else toast(t(on ? 'xsimOffDone' : 'xsimOnDone'));
+    setTimeout(refresh, 1500);
+  } else toast(t('connFail'));
+  render();
+});
+
+(function(){
+  var mask = document.getElementById('settingsMask'), btn = document.getElementById('settingsBtn'), close = document.getElementById('sheetClose');
+  if (!mask || !btn) return;
+  function open(){ mask.classList.add('open'); mask.setAttribute('aria-hidden','false'); document.body.classList.add('sheet-open'); }
+  function shut(){ mask.classList.remove('open'); mask.setAttribute('aria-hidden','true'); document.body.classList.remove('sheet-open'); }
+  window.__bmBack = function(){ if (mask.classList.contains('open')){ shut(); return true; } return false; };
+  btn.addEventListener('click', open);
+  if (close) close.addEventListener('click', shut);
+  mask.addEventListener('click', function(e){ if (e.target === mask) shut(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(); });
+})();
+
+(function(){
+  // native app only: DumbCat.openAccount() opens the app's change-username/password dialog
+  var ab = document.getElementById('sheetAccount');
+  if (ab && window.DumbCat && typeof window.DumbCat.openAccount === 'function') {
+    ab.style.display = '';
+    ab.addEventListener('click', function(){ try { window.DumbCat.openAccount(); } catch(e) {} });
+  }
+})();
+
+initCards();
+applyLang();
+syncAuto();
+refresh();
+setInterval(refresh, 5000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+</script>
+<script src="holiday.js"></script>
+</body>
+</html>

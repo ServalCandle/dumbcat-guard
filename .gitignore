@@ -1,0 +1,30 @@
+# 建置產物
+app/build/
+module/.build/
+module/dist/
+xsim/build/
+*.apk
+*.zip
+*.tar*
+*.gz
+*.log
+
+# 憑證與金鑰（只留在本機，絕不入庫）
+panel_auth.conf
+panel/panel_auth.conf
+appkey
+*.keystore
+*.jks
+*.ks
+*.pass
+ks.pass
+
+# 備份與暫存
+*.bak
+*.bak_*
+*.orig
+*.tmp
+
+# 本機專用文件（絕不入庫）
+HANDOVER*.md
+LOG.local.md

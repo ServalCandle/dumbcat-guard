@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FEF7FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dumb Cat Security Module">
+<link rel="manifest" href="/manifest.json">
+<title>Dumb Cat Security Module by ServalCandle</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --primary:#6750A4; --on-primary:#FFFFFF; --primary-container:#EADDFF; --on-primary-container:#21005D;
+    --secondary:#625B71; --on-secondary:#FFFFFF; --secondary-container:#E8DEF8; --on-secondary-container:#1D192B;
+    --tertiary:#7D5260; --on-tertiary:#FFFFFF; --tertiary-container:#FFD8E4; --on-tertiary-container:#31111D;
+    --error:#B3261E; --on-error:#FFFFFF; --error-container:#F9DEDC; --on-error-container:#410E0B;
+    --surface:#FEF7FF; --on-surface:#1D1B20; --on-surface-variant:#49454F;
+    --surface-container-lowest:#FFFFFF; --surface-container-low:#F7F2FA; --surface-container:#F3EDF7;
+    --surface-container-high:#ECE6F0; --surface-container-highest:#E6E0E9;
+    --outline:#79747E; --outline-variant:#CAC4D0;
+    --inverse-surface:#322F35; --inverse-on-surface:#F5EFF7;
+    --ok:#146C2E; --warn:#8A5100;
+    --muted:var(--on-surface-variant); --bad:var(--error);
+    --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --primary:#D0BCFF; --on-primary:#381E72; --primary-container:#4F378B; --on-primary-container:#EADDFF;
+      --secondary:#CCC2DC; --on-secondary:#332D41; --secondary-container:#4A4458; --on-secondary-container:#E8DEF8;
+      --tertiary:#EFB8C8; --on-tertiary:#492532; --tertiary-container:#633B48; --on-tertiary-container:#FFD8E4;
+      --error:#F2B8B5; --on-error:#601410; --error-container:#8C1D18; --on-error-container:#F9DEDC;
+      --surface:#141218; --on-surface:#E6E0E9; --on-surface-variant:#CAC4D0;
+      --surface-container-lowest:#0F0D13; --surface-container-low:#1D1B20; --surface-container:#211F26;
+      --surface-container-high:#2B2930; --surface-container-highest:#36343B;
+      --outline:#938F99; --outline-variant:#49454F;
+      --inverse-surface:#E6E0E9; --inverse-on-surface:#322F35;
+      --ok:#7ADB8F; --warn:#FFB95C;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;color:var(--on-surface);
+    font-family:"Google Sans Flex","Google Sans","Roboto Flex",Roboto,"Noto Sans TC","Noto Sans CJK TC","Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{min-height:100dvh;padding:18px 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;
+    background:linear-gradient(180deg,var(--surface-container-low) 0,var(--surface) 320px) no-repeat var(--surface)}
+  @media (display-mode: standalone){
+    body{padding-top:calc(20px + env(safe-area-inset-top))}
+  }
+  .ico{width:24px;height:24px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- top app bar ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .iconBtn{width:48px;height:48px;border-radius:999px;border:none;background:var(--surface-container-high);color:var(--on-surface-variant);display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none;transition:transform .15s var(--ease),background .2s}
+  .iconBtn:active{transform:scale(.92)}
+  .titleRow{display:flex;align-items:center;gap:2px;min-width:0}
+  .titleRow h1{margin:0;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere;min-width:0}
+  .sub{margin-top:4px;font-size:12px;font-weight:500;color:var(--on-surface-variant);overflow-wrap:anywhere;line-height:1.4}
+
+  /* ---------- cards ---------- */
+  .cards{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--surface-container-low);border-radius:28px;padding:18px 18px 20px;box-shadow:var(--shadow)}
+  .cardHead{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:40px}
+  .cardHead h2{flex:1;min-width:0;margin:0;font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.1px;overflow-wrap:anywhere}
+  .cardIco{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .cardIco .ico{width:22px;height:22px}
+  .tone-primary{background:var(--primary-container);color:var(--on-primary-container)}
+  .tone-secondary{background:var(--secondary-container);color:var(--on-secondary-container)}
+  .tone-tertiary{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+  .cardHead .switch{flex:none}
+  .pill{display:inline-flex;align-items:center;gap:7px;min-height:30px;max-width:100%;padding:4px 11px;border-radius:999px;background:var(--surface-container-high);color:var(--on-surface-variant);font-size:12px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;flex:none}
+  #icPill{margin-bottom:2px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:var(--muted)}
+  .ok{color:var(--ok)} .bad{color:var(--error)} .muted{color:var(--on-surface-variant)}
+
+  /* ---------- text ---------- */
+  .desc{font-size:13px;line-height:1.6;color:var(--on-surface-variant);margin:10px 0 0;overflow-wrap:anywhere}
+  .hint{font-size:12px;line-height:1.55;color:var(--on-surface-variant);margin:10px 0 0;overflow-wrap:anywhere;opacity:.9}
+  .empty{font-size:13px;line-height:1.55;color:var(--on-surface-variant);padding:4px 0;overflow-wrap:anywhere}
+
+  /* ---------- switches ---------- */
+  .switch{position:relative;width:52px;height:32px;flex:none;cursor:pointer;display:inline-block}
+  .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+  .slider{position:absolute;inset:0;border-radius:999px;background:var(--surface-container-highest);border:2px solid var(--outline);transition:background .22s var(--ease),border-color .22s var(--ease);pointer-events:none}
+  .slider:before{content:"";position:absolute;left:6px;top:50%;width:16px;height:16px;border-radius:50%;background:var(--outline);transform:translateY(-50%);transition:all .25s var(--ease)}
+  .slider:after{content:"";position:absolute;left:28px;top:50%;width:16px;height:16px;transform:translateY(-50%) scale(0);background:var(--on-primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s var(--ease);pointer-events:none}
+  .switch input:checked + .slider{background:var(--primary);border-color:var(--primary)}
+  .switch input:checked + .slider:before{left:24px;width:24px;height:24px;background:var(--on-primary)}
+  .switch input:checked + .slider:after{transform:translateY(-50%) scale(1)}
+  .switch input:disabled + .slider{opacity:.38;cursor:not-allowed}
+
+  /* ---------- buttons ---------- */
+  .btn{border:none;border-radius:999px;min-height:40px;max-width:100%;padding:8px 20px;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.1px;line-height:1.25;text-align:center;overflow-wrap:anywhere;cursor:pointer;background:var(--secondary-container);color:var(--on-secondary-container);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s var(--ease),opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.small{min-height:34px;padding:6px 14px;font-size:12.5px;font-weight:600}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+
+  /* ---------- language segmented ---------- */
+  .langs{display:flex;gap:6px;margin-top:2px}
+  .lang{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border-radius:999px;border:1px solid var(--outline-variant);background:transparent;color:var(--on-surface);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,transform .12s var(--ease)}
+  .lang:active{transform:scale(.97)}
+  .lang.active{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+
+  /* ---------- icon swatches ---------- */
+  .swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px 9px;border-radius:18px;border:1.5px solid transparent;background:var(--surface-container-high);color:var(--on-surface);font-family:inherit;cursor:pointer;transition:transform .12s var(--ease),background .2s,border-color .2s,opacity .2s}
+  .sw:active{transform:scale(.96)}
+  .sw.active{border-color:var(--primary);background:var(--primary-container);color:var(--on-primary-container)}
+  .sw:disabled{opacity:.45;cursor:not-allowed}
+  .swc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+  .swc svg{width:26px;height:26px;display:block}
+  .swn{font-size:11.5px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+  .tick{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-size:11px;line-height:18px;text-align:center;font-weight:800;display:none;box-shadow:0 0 0 2px var(--surface-container-high)}
+  .sw.active .tick{display:block}
+
+  /* ---------- today ---------- */
+  .todayDate{font-size:12.5px;font-weight:600;color:var(--on-surface-variant);margin-bottom:8px}
+  .todayRow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:var(--surface-container-high);border-radius:18px;padding:10px 12px;font-size:13.5px}
+  .todayRow + .todayRow{margin-top:8px}
+  .todayIco{font-size:19px;line-height:1;flex:none}
+  .todayName{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+  .todayRow .pill{min-height:28px;font-size:11.5px;background:var(--surface-container-highest);margin-left:auto}
+
+  /* ---------- holiday list ---------- */
+  .hol{background:var(--surface-container-high);border-radius:20px;padding:12px 14px;margin-top:10px}
+  .holTop{display:flex;align-items:center;gap:12px}
+  .holIco{width:40px;height:40px;border-radius:14px;background:var(--surface-container-highest);display:grid;place-items:center;font-size:21px;line-height:1;flex:none}
+  .holInfo{flex:1;min-width:0}
+  .holName{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .holRule{font-size:12px;line-height:1.45;color:var(--on-surface-variant);margin-top:2px;overflow-wrap:anywhere}
+  .todayTag{font-size:10.5px;font-weight:700;color:var(--ok);background:var(--surface-container-lowest);border-radius:999px;padding:1px 7px}
+  .holActs{display:flex;justify-content:flex-end;margin-top:10px}
+
+  .foot{font-size:11.5px;line-height:1.6;color:var(--on-surface-variant);text-align:center;margin-top:20px;overflow-wrap:anywhere;opacity:.85}
+
+  /* ---------- preview bar ---------- */
+  .pvbar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--inverse-surface);color:var(--inverse-on-surface);border-radius:999px;padding:7px 8px 7px 18px;font-size:13px;font-weight:600;z-index:950;box-shadow:0 8px 26px rgba(0,0,0,.3);max-width:calc(100% - 28px)}
+  .pvbar[hidden]{display:none}
+  .pvbar span{min-width:0;overflow-wrap:anywhere}
+  .pvbar .btn{flex:none;background:var(--primary);color:var(--on-primary);min-height:36px}
+
+  /* ---------- wide screens ---------- */
+  @media (min-width:840px){
+    body{max-width:1180px;padding:28px 28px 96px}
+    .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .card{margin:0}
+    .card.wide{grid-column:1/-1}
+    .swgrid{grid-template-columns:repeat(7,1fr)}
+    #list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .hol{margin-top:0}
+  }
+  /* ---------- narrow phones ---------- */
+  @media (max-width:360px){
+    body{padding:14px 12px calc(92px + env(safe-area-inset-bottom))}
+    .top{gap:8px;margin-bottom:12px}
+    .brand{gap:10px}
+    .iconBtn{width:44px;height:44px}
+    .titleRow h1{font-size:19px}
+    .sub{font-size:11.5px}
+    .cards{gap:12px}
+    .card{padding:16px 14px 18px}
+    .cardHead{gap:10px;margin-bottom:12px}
+    .cardHead h2{font-size:16px}
+    .cardIco{width:38px;height:38px;border-radius:13px}
+    .swgrid{gap:8px}
+    .sw{padding:8px 3px 8px;border-radius:16px}
+    .swc{width:36px;height:36px}
+    .swc svg{width:23px;height:23px}
+    .swn{font-size:11px}
+    .hol{padding:11px 12px}
+    .holTop{gap:10px}
+    .holIco{width:36px;height:36px;border-radius:12px;font-size:19px}
+    .lang{font-size:12px;padding:6px 4px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.5-1.4-.5-2.2 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.8" cy="12.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.8" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="11.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.6 2.5 3.9 5.6 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.6-3.9-9S9.4 5.5 12 3Z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <a class="iconBtn" href="./" id="backBtn" data-i18n-title="back" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></a>
+    <div style="min-width:0">
+      <div class="titleRow"><h1 data-i18n="title">節日主題與圖示</h1></div>
+      <div class="sub"><span>Dumb Cat Security Module by ServalCandle</span><br><span data-i18n="aiNote">完全由 AI 生成</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="cards">
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-primary" aria-hidden="true"><svg class="ico"><use href="#i-palette"/></svg></div>
+    <h2 data-i18n="icTitle">桌面圖示顏色</h2>
+  </div>
+  <div>
+    <span class="pill" id="icPill"><span class="dot" id="icDot"></span><span id="icPillText">—</span></span>
+    <p class="desc" data-i18n="icSub">選一個喜歡的純色背景，桌面圖示會立刻換成這個顏色（貓貓與線條不變）。</p>
+    <div class="swgrid" id="swatches"></div>
+    <p class="hint" id="icHint"></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-tertiary" aria-hidden="true"><svg class="ico"><use href="#i-sparkle"/></svg></div>
+    <h2 data-i18n="mTitle">節日特效總開關</h2>
+    <label class="switch"><input type="checkbox" id="mSwitch"><span class="slider"></span></label>
+  </div>
+  <div>
+    <p class="desc" data-i18n="mDesc">開啟後，在對應的重要節日當天，面板開啟時會播放約 10 秒節日小動畫（雪花、蝙蝠、落葉、花瓣、煙火等），並在標題旁顯示對應的小圖示（聖誕樹、雪人、南瓜、彩蛋等）；國慶、驕傲月、跨性別紀念日等節日只在標題旁顯示旗幟或圖示。動畫是懸浮裝飾，不擋點擊，播完自動停（省電）。</p>
+    <p class="hint" data-i18n="mHint">設定儲存在本機瀏覽器裡，重啟後保留。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-secondary" aria-hidden="true"><svg class="ico"><use href="#i-cal"/></svg></div>
+    <h2 data-i18n="tTitle">今天</h2>
+  </div>
+  <div>
+    <div class="todayDate" id="tDate"></div>
+    <div id="today"></div>
+  </div>
+</div>
+
+<div class="card wide">
+  <div class="cardHead">
+    <div class="cardIco tone-primary" aria-hidden="true"><svg class="ico"><use href="#i-sparkle"/></svg></div>
+    <h2 data-i18n="lTitle">節日列表</h2>
+  </div>
+  <div>
+    <p class="desc" data-i18n="lSub" style="margin-top:0">每個節日可以單獨開關，也可以點「預覽」立即查看動畫效果。</p>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="cardHead">
+    <div class="cardIco tone-secondary" aria-hidden="true"><svg class="ico"><use href="#i-globe"/></svg></div>
+    <h2 data-i18n="langTitle">語言</h2>
+  </div>
+  <div class="langs" role="group" aria-label="Language">
+    <button class="lang" data-lang="zh-Hant" type="button">繁體中文</button>
+    <button class="lang" data-lang="en" type="button">English</button>
+    <button class="lang" data-lang="fr-CA" type="button">Français</button>
+  </div>
+</div>
+
+</div>
+
+<div class="foot" data-i18n="foot">僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷</div>
+
+<div class="pvbar" id="pvbar" hidden>
+  <span id="pvtext"></span>
+  <button class="btn small" id="pvstop" type="button" data-i18n="pvStop">停止預覽</button>
+</div>
+
+<script src="holiday.js"></script>
+<script>
+(function(){
+  'use strict';
+  var LANG_KEY = 'lg_lang';
+  var DICT = {
+    'zh-Hant': {
+      title:'節日主題與圖示', aiNote:'完全由 AI 生成', back:'返回上一頁',
+      icTitle:'桌面圖示顏色', icSub:'選一個喜歡的純色背景，桌面圖示會立刻換成這個顏色（貓貓與線條不變）。',
+      icHint:'切換後若桌面圖示不在原位，從應用程式抽屜把它拖回桌面即可；選擇儲存在裝置裡，重啟後保留。',
+      icApplied:'已切換', icFail:'切換失敗', icBusy:'切換中…', icAppOnly:'請在 Dumb Cat Security Module App 內開啟本頁再切換圖示', icAppOnlyShort:'僅限 App',
+      icons:{ mint:'薄荷', pink:'櫻花粉', periwinkle:'長春花藍', sky:'天空藍', butter:'奶油黃', lavender:'薰衣草紫', emerald:'翡翠綠' },
+      mTitle:'節日特效總開關',
+      mDesc:'開啟後，在對應的重要節日當天，面板開啟時會播放約 10 秒節日小動畫（雪花、蝙蝠、落葉、花瓣、煙火等），並在標題旁顯示對應的小圖示（聖誕樹、雪人、南瓜、彩蛋等）；國慶、驕傲月、跨性別紀念日等節日只在標題旁顯示旗幟或圖示。動畫是懸浮裝飾，不擋點擊，播完自動停（省電）。',
+      mHint:'設定儲存在本機瀏覽器裡，重啟後保留。',
+      tTitle:'今天', tNone:'今天沒有節日特效', tOff:'總開關已關閉', tPlaying:'特效播放中', tDisabled:'該節日已單獨關閉',
+      lTitle:'節日列表', lSub:'每個節日可以單獨開關，也可以點「預覽」立即查看動畫效果。',
+      pv:'預覽', pvStop:'停止預覽', pvBar:'正在預覽：{n}',
+      on:'已開啟', off:'已關閉', todayTag:'今天',
+      langTitle:'語言',
+      weekdays:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],
+      dateFmt:'{y} 年 {m} 月 {d} 日',
+      foot:'僅在本機 127.0.0.1:8098 運作；節日依裝置本機時間自動判斷'
+    },
+    'en': {
+      title:'Holiday themes & icon', aiNote:'Entirely AI-generated', back:'Back',
+      icTitle:'Home screen icon color', icSub:'Pick a solid background color you like — the launcher icon switches right away (cat and line art unchanged).',
+      icHint:'If the icon leaves its spot after switching, drag it back from the app drawer; the choice is stored on the device and survives restarts.',
+      icApplied:'Switched', icFail:'Switch failed', icBusy:'Switching…', icAppOnly:'Open this page inside the Dumb Cat Security Module app to switch the icon', icAppOnlyShort:'App only',
+      icons:{ mint:'Mint', pink:'Sakura pink', periwinkle:'Periwinkle', sky:'Sky blue', butter:'Butter', lavender:'Lavender', emerald:'Emerald' },
+      mTitle:'Holiday effects',
+      mDesc:'When on, opening the panel on the matching important holiday plays a ~10 s festive animation (snow, bats, leaves, petals, fireworks…) and shows a matching icon next to the title (tree, snowman, pumpkin, Easter egg…). National days, Pride Month and trans days show only a flag/icon next to the title. The overlay never intercepts taps and stops by itself to save power.',
+      mHint:'Settings are stored in this browser and persist across restarts.',
+      tTitle:'Today', tNone:'No holiday effect today', tOff:'Master switch is off', tPlaying:'Playing', tDisabled:'Turned off for this holiday',
+      lTitle:'Holidays', lSub:'Each holiday can be toggled individually; tap Preview to see the animation right away.',
+      pv:'Preview', pvStop:'Stop preview', pvBar:'Previewing: {n}',
+      on:'On', off:'Off', todayTag:'Today',
+      langTitle:'Language',
+      weekdays:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+      dateFmt:'{y}-{m}-{d}',
+      foot:'Runs only on 127.0.0.1:8098 on this device; holidays follow the device local date'
+    },
+    'fr-CA': {
+      title:'Thèmes des fêtes et icône', aiNote:'Entièrement généré par IA', back:'Retour',
+      icTitle:'Couleur de l\'icône d\'accueil', icSub:'Choisissez une couleur de fond unie : l\'icône d\'accueil change immédiatement (le chat et le tracé restent les mêmes).',
+      icHint:'Si l\'icône quitte sa place après le changement, glissez-la de nouveau depuis le tiroir d\'applications ; le choix est enregistré sur l\'appareil et survit aux redémarrages.',
+      icApplied:'Changée', icFail:'Échec du changement', icBusy:'Changement…', icAppOnly:'Ouvrez cette page dans l\'application Dumb Cat Security Module pour changer l\'icône', icAppOnlyShort:'App seulement',
+      icons:{ mint:'Menthe', pink:'Rose sakura', periwinkle:'Pervenche', sky:'Bleu ciel', butter:'Beurre', lavender:'Lavande', emerald:'Émeraude' },
+      mTitle:'Effets des fêtes',
+      mDesc:'Une fois activés, le jour d\'une fête importante, l\'ouverture du panneau joue une courte animation d\'environ 10 s (neige, chauves-souris, feuilles, pétales, feux d\'artifice…) et affiche une icône près du titre (sapin, bonhomme de neige, citrouille, œuf de Pâques…). Les fêtes nationales, le Mois des fiertés et les journées transgenres n\'affichent qu\'un drapeau ou une icône près du titre. L\'animation est un décor flottant qui ne bloque pas les touchers et s\'arrête seule (économie d\'énergie).',
+      mHint:'Les réglages sont enregistrés dans ce navigateur et survivent aux redémarrages.',
+      tTitle:'Aujourd\'hui', tNone:'Aucun effet de fête aujourd\'hui', tOff:'L\'interrupteur principal est désactivé', tPlaying:'Animation en cours', tDisabled:'Désactivée pour cette fête',
+      lTitle:'Liste des fêtes', lSub:'Chaque fête peut être activée ou désactivée séparément ; touchez « Aperçu » pour voir l\'animation tout de suite.',
+      pv:'Aperçu', pvStop:'Arrêter l\'aperçu', pvBar:'Aperçu : {n}',
+      on:'Activée', off:'Désactivée', todayTag:'Aujourd\'hui',
+      langTitle:'Langue',
+      weekdays:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],
+      dateFmt:'{y}-{m}-{d}',
+      foot:'Fonctionne uniquement sur 127.0.0.1:8098 sur cet appareil ; les fêtes suivent la date locale de l\'appareil'
+    }
+  };
+
+  var state = { lang:'en' };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function dct(){ return DICT[state.lang] || DICT['en']; }
+  function t(k, vars){
+    var d = dct();
+    var s = (d[k] !== undefined) ? d[k] : (DICT['en'][k] !== undefined ? DICT['en'][k] : k);
+    if (vars && typeof s === 'string'){
+      Object.keys(vars).forEach(function(x){ s = s.replace('{' + x + '}', vars[x]); });
+    }
+    return s;
+  }
+  function normLang(l){
+    if (!l) return null;
+    if (DICT[l]) return l;
+    if (/^zh/i.test(l)) return 'zh-Hant';
+    if (/^fr/i.test(l)) return 'fr-CA';
+    if (/^en/i.test(l)) return 'en';
+    return null;
+  }
+  (function initLang(){
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch(e){}
+    var saved = null;
+    try { saved = localStorage.getItem(LANG_KEY); } catch(e){}
+    var lang = normLang(q) || normLang(saved) || normLang(navigator.language || '') || 'en';
+    state.lang = DICT[lang] ? lang : 'en';
+    if (normLang(q)) { try { localStorage.setItem(LANG_KEY, state.lang); } catch(e){} }
+  })();
+
+  /* ---------- home screen icon color (app bridge only) ---------- */
+  var ICONS = [
+    { id:'mint',       hex:'#8FE3D0' },
+    { id:'pink',       hex:'#FFB7C5' },
+    { id:'periwinkle', hex:'#A5B4FC' },
+    { id:'sky',        hex:'#7DD3FC' },
+    { id:'butter',     hex:'#FDE68A' },
+    { id:'lavender',   hex:'#C4B5FD' },
+    { id:'emerald',    hex:'#6EE7B7' }
+  ];
+  var CATSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2b2f3a" d="M5 9.6 4 3.8l5.2 3.4a8 8 0 0 1 5.6 0L20 3.8l-1 5.8c.6 1 .9 2.1.9 3.3 0 4.3-3.5 7.3-7.9 7.3S4.1 17.2 4.1 12.9c0-1.2.3-2.3.9-3.3Z"/><circle cx="9.2" cy="12.4" r="1.25" fill="#fff"/><circle cx="14.8" cy="12.4" r="1.25" fill="#fff"/></svg>';
+  var iconState = { cur:'', busy:false, msg:'', inApp:false };
+
+  function hasBridge(){
+    try {
+      return !!(window.DumbCat && typeof window.DumbCat.iconState === 'function' && typeof window.DumbCat.setIcon === 'function');
+    } catch(e){ return false; }
+  }
+  function bridgeCall(method, arg){
+    try {
+      if (window.DumbCat && typeof DumbCat[method] === 'function'){
+        var raw = (arg === undefined) ? DumbCat[method]() : DumbCat[method](String(arg));
+        return JSON.parse(raw);
+      }
+    } catch(e){}
+    return null;
+  }
+  function loadIcon(){
+    iconState.inApp = hasBridge();
+    if (iconState.inApp){
+      var b = bridgeCall('iconState');
+      if (b && b.ok && b.current) iconState.cur = b.current;
+    }
+    renderIcons();
+  }
+  function renderIcons(){
+    var d = dct();
+    var pillDot = $('icDot'), pillTxt = $('icPillText');
+    if (iconState.inApp && iconState.cur){
+      pillDot.style.background = 'var(--ok)';
+      pillTxt.textContent = (d.icons && d.icons[iconState.cur]) || iconState.cur;
+    } else {
+      pillDot.style.background = 'var(--muted)';
+      pillTxt.textContent = t('icAppOnlyShort');
+    }
+    $('icHint').textContent = iconState.msg || (iconState.inApp ? t('icHint') : t('icAppOnly'));
+    var html = '';
+    for (var i = 0; i < ICONS.length; i++){
+      var c = ICONS[i];
+      var nm = (d.icons && d.icons[c.id]) || c.id;
+      var dis = (iconState.busy || !iconState.inApp) ? ' disabled' : '';
+      html += '<button class="sw' + (iconState.cur === c.id ? ' active' : '') + '" type="button" data-c="' + c.id + '"' + dis + '>'
+        + '<span class="swc" style="background:' + c.hex + '">' + CATSVG + '<span class="tick">✓</span></span>'
+        + '<span class="swn">' + esc(nm) + '</span></button>';
+    }
+    $('swatches').innerHTML = html;
+  }
+  function pickIcon(id){
+    if (iconState.busy) return;
+    if (!iconState.inApp){ iconState.msg = t('icAppOnly'); renderIcons(); return; }
+    if (id === iconState.cur) return;
+    iconState.busy = true;
+    iconState.msg = t('icBusy');
+    renderIcons();
+    Promise.resolve(bridgeCall('setIcon', id) || { ok:false, error:'bridge' }).then(function(d){
+      iconState.busy = false;
+      if (d && d.ok){
+        iconState.cur = d.current || id;
+        iconState.msg = t('icApplied') + ' · ' + ((dct().icons && dct().icons[iconState.cur]) || iconState.cur);
+      } else {
+        iconState.msg = t('icFail') + (d && d.error ? ' (' + d.error + ')' : '');
+      }
+      renderIcons();
+    });
+  }
+
+  /* ---------- holiday UI ---------- */
+  function byId(id){
+    var hs = BMHoliday.holidays;
+    for (var i = 0; i < hs.length; i++) if (hs[i].id === id) return hs[i];
+    return null;
+  }
+  function hname(h){ return (h.name[state.lang] || h.name['en'] || h.name['zh-Hant']); }
+  function hrule(h){ return (h.rule[state.lang] || h.rule['en'] || h.rule['zh-Hant']); }
+  function fmtDate(d){
+    var s = t('dateFmt', { y:d.getFullYear(), m:d.getMonth() + 1, d:d.getDate() });
+    return s + ' · ' + dct().weekdays[d.getDay()];
+  }
+
+  function render(){
+    document.documentElement.lang = state.lang;
+    document.title = t('title') + ' · Dumb Cat Security Module by ServalCandle';
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-title]').forEach(function(el){
+      var s = t(el.getAttribute('data-i18n-title'));
+      el.setAttribute('title', s); el.setAttribute('aria-label', s);
+    });
+    document.querySelectorAll('.lang').forEach(function(el){ el.classList.toggle('active', el.getAttribute('data-lang') === state.lang); });
+
+    var s = BMHoliday.load();
+    $('mSwitch').checked = s.enabled;
+
+    var now = new Date();
+    $('tDate').textContent = fmtDate(now);
+    var ids = BMHoliday.todayIds(now);
+    var thtml = '';
+    if (!ids.length){
+      thtml = '<div class="empty">' + esc(t('tNone')) + '</div>';
+    } else {
+      for (var i = 0; i < ids.length; i++){
+        var h = byId(ids[i]);
+        if (!h) continue;
+        var onNow = s.enabled && !s.off[h.id];
+        var st = !s.enabled ? t('tOff') : (s.off[h.id] ? t('tDisabled') : t('tPlaying'));
+        thtml += '<div class="todayRow"><span class="todayIco">' + h.icon + '</span><span class="todayName">' + esc(hname(h)) + '</span>'
+          + '<span class="pill"><span class="dot" style="background:' + (onNow ? 'var(--ok)' : 'var(--muted)') + '"></span><span>' + esc(st) + '</span></span></div>';
+      }
+    }
+    $('today').innerHTML = thtml;
+
+    var pid = BMHoliday.isPreviewing();
+    var lhtml = '';
+    for (var j = 0; j < BMHoliday.holidays.length; j++){
+      var hh = BMHoliday.holidays[j];
+      var on = s.enabled && !s.off[hh.id];
+      var isToday = ids.indexOf(hh.id) >= 0;
+      var pv = (pid === hh.id);
+      lhtml += '<div class="hol">'
+        + '<div class="holTop">'
+        + '<span class="holIco" aria-hidden="true">' + hh.icon + '</span>'
+        + '<div class="holInfo"><div class="holName">' + esc(hname(hh)) + (isToday ? '<span class="todayTag">' + esc(t('todayTag')) + '</span>' : '') + '</div>'
+        + '<div class="holRule">' + esc(hrule(hh)) + '</div></div>'
+        + '<label class="switch"><input type="checkbox" data-tg="' + hh.id + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(hname(hh)) + '"><span class="slider"></span></label>'
+        + '</div>'
+        + '<div class="holActs"><button class="btn small' + (pv ? ' primary' : '') + '" type="button" data-pv="' + hh.id + '">' + esc(pv ? t('pvStop') : t('pv')) + '</button></div>'
+        + '</div>';
+    }
+    $('list').innerHTML = lhtml;
+
+    if (pid){
+      var ph = byId(pid);
+      $('pvbar').hidden = false;
+      $('pvtext').textContent = t('pvBar', { n: ph ? hname(ph) : pid });
+    } else {
+      $('pvbar').hidden = true;
+    }
+
+    renderIcons();
+  }
+
+  document.querySelectorAll('.lang').forEach(function(b){
+    b.addEventListener('click', function(){
+      var l = b.getAttribute('data-lang');
+      if (!DICT[l]) return;
+      state.lang = l;
+      iconState.msg = '';
+      try { localStorage.setItem(LANG_KEY, l); } catch(e){}
+      render();
+    });
+  });
+
+  $('mSwitch').addEventListener('change', function(e){
+    BMHoliday.setEnabled(e.target.checked);
+    render();
+  });
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-pv]');
+    if (!b) return;
+    var id = b.getAttribute('data-pv');
+    if (BMHoliday.isPreviewing() === id) BMHoliday.stopPreview();
+    else BMHoliday.preview(id);
+    render();
+  });
+  $('list').addEventListener('change', function(e){
+    var inp = e.target.closest('input[data-tg]');
+    if (!inp) return;
+    BMHoliday.setHoliday(inp.getAttribute('data-tg'), inp.checked);
+    render();
+  });
+
+  $('pvstop').addEventListener('click', function(){
+    BMHoliday.stopPreview();
+    render();
+  });
+
+  $('swatches').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-c]');
+    if (b) pickIcon(b.getAttribute('data-c'));
+  });
+
+  render();
+  loadIcon();
+})();
+</script>
+</body>
+</html>

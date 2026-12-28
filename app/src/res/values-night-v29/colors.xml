@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark-mode window background: matches the M3 dark surface token (#120d0f). -->
+    <color name="app_bg">#120D0F</color>
+</resources>

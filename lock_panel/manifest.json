@@ -1,0 +1,8 @@
+{
+  "name": "Dumb Cat Security Module",
+  "short_name": "Dumb Cat Security Module",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FEF7FF",
+  "theme_color": "#6750A4"
+}

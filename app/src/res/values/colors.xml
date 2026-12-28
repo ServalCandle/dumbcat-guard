@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#8FE3D0</color>
+    <color name="ic_bg_mint">#8FE3D0</color>
+    <color name="ic_bg_pink">#FFB7C5</color>
+    <color name="ic_bg_periwinkle">#A5B4FC</color>
+    <color name="ic_bg_sky">#7DD3FC</color>
+    <color name="ic_bg_butter">#FDE68A</color>
+    <color name="ic_bg_lavender">#C4B5FD</color>
+    <color name="ic_bg_emerald">#6EE7B7</color>
+    <color name="app_bg">#120A14</color>
+</resources>

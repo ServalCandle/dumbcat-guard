@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light-mode window background: matches the M3 light surface token (#fff8f8). -->
+    <color name="app_bg">#FFF8F8</color>
+</resources>
