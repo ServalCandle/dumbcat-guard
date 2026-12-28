@@ -30,4 +30,4 @@ Langues de l'interface : **繁體中文（台灣用語） / English / Français 
 
 ## Licence
 
-[MIT](LICENSE) — utilisation, modification et redistribution libres (conservez l'avis de droit d'auteur).
+[Unlicense](LICENSE) (domaine public) — aucune condition; utilisation, modification et redistribution libres.

@@ -30,4 +30,4 @@ Interface languages: **繁體中文（台灣用語） / English / Français (Qu�
 
 ## License
 
-[MIT](LICENSE) — free to use, modify, and redistribute (keep the copyright notice).
+[Unlicense](LICENSE) (public domain) — no conditions; free to use, modify, and redistribute.
