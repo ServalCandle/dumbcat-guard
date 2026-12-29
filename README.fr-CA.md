@@ -1,6 +1,6 @@
 # Dumb Cat Security Module (dumbcat-guard)
 
-[繁體中文（台灣用語）](README.md) ｜ [English](README.en.md) ｜ **Français (Québec)**
+[繁體中文（台灣用語）](README.zh-Hant.md) ｜ [English](README.md) ｜ **Français (Québec)**
 
 Un module Magisk générique qui fonctionne entièrement en local, sur `127.0.0.1`.
 Langues de l'interface : **繁體中文（台灣用語） / English / Français (Québec)**.
